@@ -1,3 +1,7 @@
+# v2.9.1 — Suspension page search snippet
+
+- Suspension page title is now "Shocker & Suspension Repair Indore | Car Repair Wala" and the description mentions shocker (shock absorber) noise, bumpy ride and pulling to one side, to match searches like "shock up repair centre" (34 impressions, 0 clicks in the last 28 days). No other page changed.
+
 # v2.9.0 — Fixes from the 5 Dec 2026 audit (bugs 2–20)
 
 - **404 page:** the `base` tag now comes first in the head, so a wrong link inside a folder (e.g. /services/old-link) shows the styled error page.
