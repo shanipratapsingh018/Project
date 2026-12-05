@@ -163,6 +163,7 @@
     "Price on request — we'll quote on WhatsApp":"कीमत पूछने पर — हम व्हाट्सऐप पर कोटेशन भेजेंगे",
     "Quote":"कोटेशन",
     "No parts":"पार्ट्स नहीं",
+    "Page not found":"पेज नहीं मिला", "The page you're looking for doesn't exist. Try the cost estimator or message us on WhatsApp.":"आप जो पेज ढूँढ रहे हैं वह मौजूद नहीं है। खर्च कैलकुलेटर आज़माएँ या हमें व्हाट्सऐप पर संदेश भेजें।",
   });
   root.CMI_HI = text;
 })(window);
