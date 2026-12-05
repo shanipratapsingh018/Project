@@ -51,12 +51,24 @@
       ["Sudama Nagar", "452009"], ["Lokmanya Nagar", "452009"],
       ["Vijay Nagar", "452010"], ["Nipania", "452010"], ["Nipaniya", "452010"], ["DDU Nagar", "452010"], ["Sanwer Link Road", "452010"],
       ["Nanda Nagar", "452011"], ["RSS Nagar", "452011"],
-      ["Rajendra Nagar", "452012"], ["CAT", "452013"], ["Khatiwala Tank", "452014"],
+      ["Rajendra Nagar", "452012"], ["Choithram Mandi", "452012"], ["Choithram", "452012"], ["CAT", "452013"], ["Khatiwala Tank", "452014"],
       ["Kumar Khadi", "452015"], ["Industrial Estate", "452015"],
       ["Khajrana", "452016"], ["Bicholi Mardana", "452016"], ["Kanadia", "452016"], ["Kanadia Road", "452016"], ["Jhalaria", "452016"], ["Baolia Khurd", "452016"], ["Buranakhedi", "452016"], ["Dudhia", "452016"], ["Sanawadia", "452016"], ["Khudel", "452016"], ["Semlia Chau", "452016"], ["Sivani", "452016"],
       ["Tilak Nagar", "452018"],
       ["Kasturbagram", "452020"], ["Palda", "452020"], ["Tillor Khurd", "452020"], ["Tillor Bujurg", "452020"], ["Datoda", "452020"], ["Kelod Kartal", "452020"], ["Joshi Guradia", "452020"], ["Kampel", "452020"], ["Machala", "452020"], ["Pedmi", "452020"], ["Pipalda", "452020"], ["Piwdai", "452020"],
       ["Mhow", "453441"], ["Sanwer", "453551"], ["Depalpur", "453001"], ["Hatod", "453111"]
+    ],
+
+    // Well-known Indore city areas whose PIN isn't listed above (an area can span more than one PIN).
+    // Typing one asks for the PIN instead of saying "we couldn't find that locality".
+    cityLocalities: [
+      "Palasia", "Old Palasia", "New Palasia", "Bhawarkua", "Bhanwarkuan", "Sapna Sangeeta", "LIG Colony", "LIG Square", "MR 10",
+      "Annapurna", "Annapurna Road", "Scheme 54", "Scheme 74", "Scheme 78", "Scheme 94", "Scheme 114", "Scheme 140", "Saket Nagar",
+      "Silicon City", "Super Corridor", "Bijalpur", "Mahalaxmi Nagar", "Rajwada", "Sarafa", "MG Road", "AB Road", "Geeta Bhawan",
+      "Manik Bagh", "Navlakha", "Pipliyahana", "Bengali Square", "Musakhedi", "Malharganj", "Sukhliya", "Lasudia", "Banganga",
+      "Niranjanpur", "Rani Bagh", "Regal Square", "South Tukoganj", "Bapat Square", "Chhoti Gwaltoli", "Bada Ganpati", "Juni Indore",
+      "Mhow Naka", "Dewas Naka", "Airport Road", "Aerodrome Road", "Kalani Nagar", "Gumasta Nagar", "Usha Nagar", "Anoop Nagar",
+      "Sanchar Nagar", "Khandwa Road", "Sanwer Road", "Ring Road"
     ],
 
     messages: {
@@ -65,7 +77,8 @@
       incomplete: "Please enter all 6 digits of your PIN code.",
       invalid: "That doesn't look like a valid PIN code. Indian PIN codes have 6 digits and don't start with 0.",
       unknownLocality: "We couldn't find that locality. Please enter your 6-digit PIN code instead.",
-      empty: "Enter your 6-digit PIN code or locality name."
+      empty: "Enter your 6-digit PIN code or locality name.",
+      cityNeedsPin: "{name} is in Indore. Enter your 6-digit PIN code to confirm free pickup and drop."
     }
   };
   if (typeof module !== "undefined" && module.exports) module.exports = AREAS;

@@ -202,6 +202,7 @@ with sync_playwright() as p:
 
     # Hindi toggle
     pg.click("header .lang-toggle")
+    pg.wait_for_function("document.documentElement.lang === 'hi'", timeout=5000)   # hi.js loads on demand
     check("इंदौर" in pg.inner_text("h1"), "Hindi toggle translates hero")
     pg.click("header .lang-toggle")
     check("indore" in pg.inner_text("h1").lower() and pg.locator("h1 span").count() == 1, "English restored (with accent span)")

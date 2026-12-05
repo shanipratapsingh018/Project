@@ -24,7 +24,7 @@ const B = C.business;
 const backendContext = { window: {} };
 runInNewContext(readFileSync(join(ROOT, "assets/js/backend-config.js"), "utf8"), backendContext, { timeout: 1000 });
 const ONLINE_BOOKING = Boolean(B.bookingEndpoint || backendContext.window.GW_BACKEND?.bookingEnabled);
-const VERSION = "2.8.3";
+const VERSION = "2.9.0";
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const svc = Object.fromEntries(C.services.map((s) => [s.id, s]));
 const candidateUrl = process.env.SITE_URL || B.siteUrl;
@@ -116,9 +116,9 @@ ${Object.entries(P).map(([k, d]) => `<symbol id="i-${k}" viewBox="0 0 24 24" fil
 <symbol id="i-star" viewBox="0 0 24 24"><path fill="currentColor" d="m12 2.8 2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4-4.7-4.4 6.4-.8Z"/></symbol></defs></svg>`;
 const ic = (n, cls = "") => `<svg viewBox="0 0 24 24" ${cls ? `class="${cls}" ` : ""}aria-hidden="true"><use href="#i-${n}"/></svg>`;
 
-const LOGO = `<img class="brand-logo" src="assets/img/car-repair-wala-logo.png" alt="" width="48" height="48" aria-hidden="true">`;
+const LOGO = `<img class="brand-logo" src="assets/img/logo-192.webp" alt="" width="48" height="48" aria-hidden="true">`;
 const WORDMARK = `<span class="brand-copy"><span class="brand-name">Car Repair <span>Wala</span></span><span class="brand-sub">${esc(B.tagline).replace("Our Care.", '<span class="brand-care">Our Care.</span>')}</span></span>`;
-const FAVICON = "assets/img/car-repair-wala-logo.png";
+const FAVICON = "assets/img/icon-96.png";
 
 /* ------------------------------ Layout ------------------------------ */
 const NAV = [
@@ -151,6 +151,7 @@ function layout({ file, title, desc, body, ld = [], navKey = null }) {
 <html lang="en">
 <head>
 <meta charset="utf-8">
+${file === "404.html" ? `<base href="${siteUrl ? esc(siteUrl) + "/" : "/"}">` : ""}
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(desc)}">
@@ -176,13 +177,15 @@ ${seo.image ? `<meta property="og:image" content="${esc(seo.image.url)}">
 <meta name="twitter:description" content="${esc(desc)}">
 <meta name="twitter:image" content="${esc(seo.image.url)}">
 <meta name="twitter:image:alt" content="${esc(seo.image.caption)}">` : ""}
-<link rel="icon" href="${FAVICON}">
+<link rel="icon" href="favicon.ico" sizes="48x48">
+<link rel="icon" href="${FAVICON}" type="image/png" sizes="96x96">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
 <link rel="preload" href="assets/fonts/barlow-condensed-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/barlow-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/css/fonts.css?v=${VERSION}">
 <link rel="stylesheet" href="assets/css/style.css?v=${VERSION}">
 <link rel="stylesheet" href="assets/css/header.css?v=${VERSION}">
-${file === "404.html" ? `<base href="${siteUrl ? esc(siteUrl) + "/" : "/"}">` : ""}
 ${IMG_FALLBACK_JS}
 ${lds}
 </head>
@@ -243,7 +246,6 @@ ${body}
 <script defer src="assets/js/gallery.js?v=${VERSION}"></script>
 <script defer src="assets/js/reviews.js?v=${VERSION}"></script>
 <script defer src="assets/js/forms.js?v=${VERSION}"></script>
-<script defer src="assets/js/hi.js?v=${VERSION}"></script>
 <script defer src="assets/js/i18n.js?v=${VERSION}"></script>
 <script defer src="assets/js/app.js?v=${VERSION}"></script>
 </body>
@@ -858,6 +860,7 @@ function bookingPage() {
             <div class="field"><label for="b-brand">Car brand *</label><select id="b-brand"></select><p class="err" hidden></p></div>
             <div class="field"><label for="b-model">Model *</label><select id="b-model" disabled></select><input id="b-model-other" hidden maxlength="80" autocapitalize="words" placeholder="Type your car model" aria-label="Car model"><p class="err" hidden></p></div>
           </div>
+          <div class="field b-fuel" role="radiogroup" aria-labelledby="b-fuel-label"><p class="label" id="b-fuel-label">Fuel</p><div class="chips">${C.fuels.filter((x) => x.id !== "other").map((x) => `<label class="chip"><input type="radio" name="b-fuel" value="${esc(x.id)}"${x.id === "petrol" ? " checked" : ""}><span>${esc(x.label)}</span></label>`).join("")}</div></div>
           <div class="field" role="group" aria-labelledby="b-need-label">
             <p class="label" id="b-need-label">What does it need? * <span class="hint">Tap all that apply</span></p>
             <div class="tiles" data-b-needs>${BOOKING_NEEDS.map(([label, icon]) => `<label class="tile"><input type="checkbox" name="b-need" value="${esc(label)}"><span>${ic(icon)}${esc(label)}</span></label>`).join("")}</div>

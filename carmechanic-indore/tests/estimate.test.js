@@ -148,3 +148,9 @@ test("Packages point to real services", () => {
 });
 
 console.log(`\n${passed} tests passed`);
+
+// Zero prices read as words, not "₹0".
+assert.equal(formatRange([0, 0]), "Free");
+assert.equal(formatRange([0, 300]), "Up to ₹300");
+assert.equal(formatRange([400, 600]), "₹400 – ₹600");
+console.log("✓ formatRange shows Free / Up to for zero prices");

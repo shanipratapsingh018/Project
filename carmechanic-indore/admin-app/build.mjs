@@ -12,7 +12,7 @@ await build({
   legalComments: "eof",
   sourcemap: false,
 });
-for (const name of ["index.html", "admin.css"])
+for (const name of ["index.html", "admin.css", "frame-guard.js"])
   await copyFile(new URL(`src/${name}`, import.meta.url), new URL(name, dest));
 console.log(
   "Built private admin interface. No backend credentials are bundled.",

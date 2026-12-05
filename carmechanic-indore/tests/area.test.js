@@ -59,6 +59,20 @@ test("Unknown locality asks for the PIN", () => {
   assert.equal(st("ab"), "unknown-locality");
 });
 
+test("Common Indore areas ask for the PIN instead of 'couldn't find'", () => {
+  ["Palasia", "Bhawarkua", "Sapna Sangeeta", "Scheme 54", "Silicon City", "super corridor", "MR 10"].forEach((q) => {
+    const r = checkArea(A, q);
+    assert.equal(r.status, "city", q);
+    assert.match(r.message, /is in Indore\. Enter your 6-digit PIN code/);
+    assert.equal(pickupState(r), "unknown");
+  });
+});
+
+test("The garage's own area (Choithram Mandi) is covered on 452012", () => {
+  ["Choithram", "Choithram Mandi"].forEach((q) => { const r = checkArea(A, q); assert.equal(r.status, "covered", q); assert.equal(r.pin, "452012"); });
+  assert.equal(st("Xyzabc nagar"), "unknown-locality");
+});
+
 test("Config sanity: every covered PIN is 6 digits, no duplicates, no overlap with pending", () => {
   assert(A.coveredPins.every((p) => /^[1-9]\d{5}$/.test(p)));
   assert.equal(new Set(A.coveredPins).size, A.coveredPins.length);

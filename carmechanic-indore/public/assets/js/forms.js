@@ -8,12 +8,19 @@
     const value = (type) => parts.find((p) => p.type === type).value;
     return `${value("year")}-${value("month")}-${value("day")}`;
   }
-  function dateError(value, minimum, badInput = false) {
+  // Bookings are taken up to this many days ahead.
+  const maxDaysAhead = 60;
+  function addDays(iso, days) {
+    const d = new Date(iso + "T00:00:00Z"); d.setUTCDate(d.getUTCDate() + days);
+    return d.toISOString().slice(0, 10);
+  }
+  function dateError(value, minimum, badInput = false, maximum = "") {
     if (badInput) return "Enter a valid date.";
     if (!value) return "";
     const parsed = new Date(value + "T12:00:00Z");
     if (!/^\d{4}-\d{2}-\d{2}$/.test(value) || !Number.isFinite(parsed.getTime()) || parsed.toISOString().slice(0, 10) !== value) return "Enter a valid date.";
-    return value < minimum ? "Choose today or a future date." : "";
+    if (value < minimum) return "Choose today or a future date.";
+    return maximum && value > maximum ? `Choose a date within the next ${maxDaysAhead} days.` : "";
   }
   function validPin(value) { return /^[1-9]\d{5}$/.test(String(value).trim()); }
   const maxServices = 30;
@@ -66,7 +73,7 @@
       return words.some((w) => (whole ? w === t : w.startsWith(t)));
     });
   }
-  const api = { today, dateError, validPin, quantityError, maxServices, receipt, draft, searchMatch, searchVocabulary };
+  const api = { today, addDays, maxDaysAhead, dateError, validPin, quantityError, maxServices, receipt, draft, searchMatch, searchVocabulary };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.CMI_FORMS = api;
 })(typeof window !== "undefined" ? window : this);

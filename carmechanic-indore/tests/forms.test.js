@@ -9,7 +9,7 @@ test('Booking dates use the garage timezone across the UTC date boundary',()=>{
 });
 test('Optional dates reject past and invalid calendar dates',()=>{
  assert.equal(F.dateError('','2026-10-30'),'');assert.equal(F.dateError('2026-10-30','2026-10-30'),'');
- assert(F.dateError('2026-10-29','2026-10-30'));assert(F.dateError('2026-02-30','2026-01-01'));assert(F.dateError('','2026-10-30',true));
+ assert(F.dateError('2026-10-29','2026-10-30'));assert.equal(F.dateError('2026-12-29','2026-10-30',false,F.addDays('2026-10-30',F.maxDaysAhead)),'');assert.match(F.dateError('2026-12-30','2026-10-30',false,F.addDays('2026-10-30',F.maxDaysAhead)),/within the next 60 days/);assert.equal(F.addDays('2026-12-31',1),'2027-01-01');assert(F.dateError('2026-02-30','2026-01-01'));assert(F.dateError('','2026-10-30',true));
 });
 test('PIN validation rejects leading zeros and malformed input',()=>{
  assert(F.validPin('452010'));for(const pin of ['052010','12345','45201a','4520100'])assert(!F.validPin(pin));
