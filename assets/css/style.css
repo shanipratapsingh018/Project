@@ -806,11 +806,11 @@ main [id], #write-review, .pl-group { scroll-margin-top: calc(env(safe-area-inse
 .site-header .nav { grid-row: 2; }
 .hero .wrap, .page-hero > .wrap, .site-footer > .wrap { position: relative; z-index: 1; }
 .page-hero, .site-footer { position: relative; isolation: isolate; overflow: hidden; }
-.hero::after, .page-hero::before, .site-footer::before { content: ""; position: absolute; pointer-events: none; z-index: 0; background: url("../img/car-repair-wala-logo.png") center / contain no-repeat; }
+.hero::after, .page-hero::before, .site-footer::before { content: ""; position: absolute; pointer-events: none; z-index: 0; background: url("../img/logo-wm-520.webp") center / contain no-repeat; }
 .hero::after { width: clamp(300px, 38vw, 520px); height: clamp(300px, 38vw, 520px); left: -60px; top: 100px; opacity: .065; }
 .page-hero::before { width: clamp(240px, 28vw, 400px); height: clamp(240px, 28vw, 400px); right: 24px; top: -24px; opacity: .075; }
 .site-footer::before { width: 420px; height: 420px; right: -20px; bottom: -30px; opacity: .07; }
-.service-slide::after { content: ""; position: absolute; top: 18px; right: 18px; width: clamp(56px, 8vw, 104px); aspect-ratio: 1; pointer-events: none; background: url("../img/car-repair-wala-logo.png") center / contain no-repeat; opacity: .32; }
+.service-slide::after { content: ""; position: absolute; top: 18px; right: 18px; width: clamp(56px, 8vw, 104px); aspect-ratio: 1; pointer-events: none; background: url("../img/logo-wm-520.webp") center / contain no-repeat; opacity: .32; }
 .site-footer .brand { flex-wrap: wrap; gap: 14px; }
 .site-footer .brand-logo { width: 84px; height: 84px; }
 .site-footer .brand-name { font-size: 2.1rem; }
@@ -1126,3 +1126,28 @@ legend.sr-only { position: absolute; }
 .est-detail:focus { outline: none; }
 .est-grade .label .hint { font-weight: 400; }
 .est-foot [data-next] { flex: 0 1 auto; min-width: 0; max-width: 100%; }
+
+/* ---------- v2.9.0 fixes ---------- */
+/* Phones: while the calculator is on screen, the bottom Call/WhatsApp/Book bar steps aside (the price bar has its own Book and WhatsApp). */
+@media (max-width: 760px) {
+  .mbar { transition: transform .2s ease; }
+  body.est-on-screen .mbar { transform: translateY(110%); pointer-events: none; }
+  body.est-on-screen .est-foot { bottom: 8px; }
+}
+/* Small phones: price and Book button on one row, so the bar never hides the form. */
+@media (max-width: 480px) {
+  .est-foot { padding: 8px 8px 6px 12px; gap: 4px 8px; }
+  .est-run { flex: 1 1 0; min-width: 0; }
+  .est-run small { font-size: .6rem; letter-spacing: .06em; }
+  .est-run b { font-size: 1.02rem; }
+  .est-foot [data-next] { flex: 0 0 auto; min-height: 44px; padding: 10px 12px; font-size: .76rem; white-space: nowrap; }
+  .est-foot [data-next] svg { width: 16px; height: 16px; }
+  .est-links { margin: 0; gap: 0 16px; font-size: .82rem; }
+  .est-links .linkish, .est-links a { min-height: 32px; padding: 2px 0; }
+}
+/* Phone menu open: the page behind it stays still. */
+@media (max-width: 900px) { html.menu-open, html.menu-open body { overflow: hidden; } }
+/* Bigger tap areas for small text links (layout unchanged). */
+.card h3 a { display: inline-block; padding: 8px 0; margin: -8px 0; }
+.hero-price-all, .services-hero-link, .service-inline-link, .footer-directions { display: inline-flex; align-items: center; min-height: 40px; }
+.service-promises a { display: inline-flex; align-items: center; min-height: 40px; }

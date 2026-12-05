@@ -6,7 +6,9 @@
   if (!C || !PR) return;
   const B = C.business, F = window.CMI_FORMS;
   const today = () => F.today(B.timeZone || "Asia/Kolkata");
-  function dateIssue(el) { el.min = today(); return F.dateError(el.value, el.min, el.validity.badInput); }
+  const NAME_MSG = "Enter your full name (at least 2 letters).";
+  const lastDay = () => F.addDays(today(), F.maxDaysAhead);
+  function dateIssue(el) { el.min = today(); el.max = lastDay(); return F.dateError(el.value, el.min, el.validity.badInput, el.max); }
   const $ = (s, el = document) => el.querySelector(s);
   const $$ = (s, el = document) => Array.from(el.querySelectorAll(s));
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -19,13 +21,24 @@
   };
   const svcById = Object.fromEntries(C.services.map((s) => [s.id, s]));
   const brandById = Object.fromEntries(C.brands.map((b) => [b.id, b]));
+  // Hindi search: a query typed in Devanagari is matched against the Hindi service names (hi.js loads on demand).
+  const HINDI = /[\u0900-\u097f]/;
+  function hindiSearchText(id) {
+    const hi = window.CMI_HI || {}, s = svcById[id];
+    return s ? [hi[s.name], hi[s.group], ...(s.includes || []).map((t) => hi[t])].filter(Boolean).join(" ") : "";
+  }
+  function needHindi(q, rerun) {
+    if (!HINDI.test(q) || window.CMI_HI || !window.CMI_I18N || !window.CMI_I18N.load) return false;
+    window.CMI_I18N.load().then(rerun, () => {});
+    return true;
+  }
   const LUX = ["bmw", "mercedes", "audi", "jaguar", "landrover", "lexus", "porsche", "volvo", "mini"];
   const RATE_V = (window.CMI_RATE_CARD && window.CMI_RATE_CARD.version) || "";
   function errorBox(el) {
     const parent = el.closest(".field, .qty-item") || el.parentElement;
     let box = $(".err", parent);
     if (!box) { box = document.createElement("p"); box.className = "err"; box.hidden = true; parent.appendChild(box); }
-    if (!box.id) box.id = (el.id || "field") + "-error";
+    if (!box.id) box.id = (el.id || el.name || "field") + "-error";
     box.setAttribute("aria-live", "polite");
     const ids = new Set((el.getAttribute("aria-describedby") || "").split(/\s+/).filter(Boolean));
     ids.add(box.id); el.setAttribute("aria-describedby", [...ids].join(" "));
@@ -80,13 +93,13 @@
   const AREAS = window.CMI_AREAS, AREA = window.CMI_AREA;
   function checkArea(raw) { return AREA.checkArea(AREAS, raw); }
   function pickupWaText(r, query) {
-    const where = r && r.pin ? `PIN ${r.pin}${r.locality ? " (" + r.locality + ")" : ""}` : (query ? `"${query}"` : "my area");
+    const where = r && r.pin ? `PIN ${r.pin}${r.locality ? " (" + r.locality + ")" : ""}` : r && r.locality ? r.locality : (query ? `"${query}"` : "my area");
     return `Hello ${B.name}, please confirm if pickup and drop is available for ${where}.\nCar (make/model): \nPreferred date: `;
   }
   function areaMessage(r, query, opts = {}) {
     if (!r) return "";
-    const tone = r.status === "covered" ? "ok" : r.status === "not-listed" ? "warn" : "bad";
-    const icon = r.status === "covered" ? "check" : r.status === "not-listed" ? "pin" : "info";
+    const tone = r.status === "covered" ? "ok" : r.status === "not-listed" || r.status === "city" ? "warn" : "bad";
+    const icon = r.status === "covered" ? "check" : r.status === "not-listed" || r.status === "city" ? "pin" : "info";
     const where = r.pin ? `<span class="status-pin">PIN ${esc(r.pin)}${r.locality ? " · " + esc(r.locality) : ""}</span>` : "";
     const extra = r.status === "covered" && r.free ? `<span>Free pickup &amp; drop within our confirmed Indore service area.</span>` : "";
     const btn = opts.noButton ? "" : `<a class="btn btn--wa btn--sm" data-area-wa target="_blank" rel="noopener" href="${waUrl(pickupWaText(r, query))}">${ICON.wa} ${r.status === "covered" ? "Request pickup on WhatsApp" : "Ask us on WhatsApp"}</a>`;
@@ -334,10 +347,12 @@
     const searchVocab = F.searchVocabulary($$(".svc-opt", root).map((o) => o.dataset.search));
     search.addEventListener("input", () => {
       const q = search.value.trim().toLowerCase();
+      needHindi(q, () => search.dispatchEvent(new Event("input")));
+      const hindi = HINDI.test(q);
       let shown = 0;
       $$(".svc-group", root).forEach((g) => {
         let any = false;
-        $$(".svc-opt", g).forEach((o) => { const hit = F.searchMatch(o.dataset.search, q, searchVocab); o.hidden = !hit; if (hit) any = true; });
+        $$(".svc-opt", g).forEach((o) => { const hit = F.searchMatch(hindi ? hindiSearchText(o.dataset.svc) : o.dataset.search, q, searchVocab); o.hidden = !hit; if (hit) any = true; });
         g.hidden = !any; if (any) shown++;
       });
       $("[data-search-empty]", root).hidden = shown > 0;
@@ -419,6 +434,10 @@
       label.textContent = "Book at this price";
       if (!state.services.size) { k.textContent = "Your estimate"; v.textContent = "Pick a job and your car"; return; }
       if (!isReady) { k.textContent = state.services.size + (state.services.size === 1 ? " job" : " jobs") + " selected"; v.textContent = "Add your car to see the price"; return; }
+      // An invalid count (0, 2.5, 999…) shows no price until it's fixed, instead of pricing the wrong number.
+      if ($$("[data-qty-for]", root).some((el) => F.quantityError(el.value, svcById[el.dataset.qtyFor].qty.max))) {
+        links.hidden = true; showDetail(false); k.textContent = "Your estimate"; v.textContent = "Fix the quantity to see the price"; return;
+      }
       const r = compute();
       k.textContent = "Estimate · " + state.services.size + (state.services.size === 1 ? " job" : " jobs");
       v.textContent = r.pricedJobs ? PR.formatRange(r.total) + (r.partsQuoted ? " + parts" : "") : unpriced(r).short;
@@ -450,7 +469,7 @@
       const r = compute();
       const p = bookingPayload(r);
       const rows = r.lines.map((l) => {
-        if (l.status === "priced") return `<tr><td>${esc(l.name)}${l.qty > 1 ? ` × ${l.qty} ${esc((l.unit || "").replace(/^per /, ""))}s` : ""}<br><span class="small muted">Labour ${PR.formatRange(l.labour)} · ${l.parts ? "Parts " + PR.formatRange(l.parts) : esc(l.partsNote || "Parts quoted by model")}</span></td><td>${PR.formatRange(l.total)}${l.partsQuoted ? "<br><span class=\"small muted\">+ parts</span>" : ""}</td></tr>`;
+        if (l.status === "priced") return `<tr><td>${esc(l.name)}${l.qty > 1 ? ` × ${l.qty} ${esc((l.unit || "").replace(/^per /, ""))}s` : ""}<br><span class="small muted">Labour ${PR.formatRange(l.labour)} · ${l.parts ? (l.parts[1] > 0 ? "Parts " + PR.formatRange(l.parts) : "No parts") : esc(l.partsNote || "Parts quoted by model")}</span></td><td>${PR.formatRange(l.total)}${l.partsQuoted ? "<br><span class=\"small muted\">+ parts</span>" : ""}</td></tr>`;
         if (l.status === "covered") return `<tr><td>${esc(l.name)} <span class="tag tag--ok">Included</span><br><span class="small muted">Part of ${esc(l.coveredBy)}</span></td><td>—</td></tr>`;
         if (l.status === "inspection") return `<tr><td>${esc(l.name)} <span class="tag tag--warn">Inspection</span><br><span class="small muted">Quote after inspection</span></td><td>Quote</td></tr>`;
         if (l.status === "quote") return `<tr><td>${esc(l.name)} <span class="tag tag--warn">On request</span><br><span class="small muted">${esc(l.reason)} — we'll quote on WhatsApp</span></td><td>Quote</td></tr>`;
@@ -592,10 +611,12 @@
     const searchVocab = F.searchVocabulary(Object.values(searchable));
     function update() {
       const query = search.value.trim().toLowerCase(), category = car.value;
+      needHindi(query, update);
+      const hindi = HINDI.test(query);
       const visible = new Set();
       cards.forEach((card) => {
         const id = card.dataset.serviceCard;
-        card.hidden = (group !== "all" && card.dataset.serviceGroup !== group) || !F.searchMatch(searchable[id], query, searchVocab);
+        card.hidden = (group !== "all" && card.dataset.serviceGroup !== group) || !F.searchMatch(hindi ? hindiSearchText(id) : searchable[id], query, searchVocab);
         if (!card.hidden) visible.add(id);
         const price = PR.quickRange(C, id, category);
         $("[data-service-range]", card).textContent = price.text;
@@ -795,13 +816,13 @@
     const svc = svcById[form.getAttribute("data-quick-book")];
     const out = $("[data-qb-result]", form.parentElement);
     const err = fieldError;
-    $("[name=date]", form).min = today();
+    $("[name=date]", form).min = today(); $("[name=date]", form).max = lastDay();
     form.addEventListener("input", () => { out.innerHTML = ""; });
     form.addEventListener("change", () => { out.innerHTML = ""; });
     form.addEventListener("submit", (e) => {
       e.preventDefault(); out.innerHTML = "";
       const v = (n) => $(`[name=${n}]`, form).value.trim();
-      let ok = err($("[name=name]", form), v("name").length >= 2 ? "" : "Enter your name.");
+      let ok = err($("[name=name]", form), v("name").length >= 2 ? "" : NAME_MSG);
       ok = err($("[name=mobile]", form), cleanMobile(v("mobile")) ? "" : "Enter a valid 10-digit mobile number.") && ok;
       ok = err($("[name=car]", form), v("car").length >= 2 ? "" : "Enter your car make and model.") && ok;
       const pr = v("pin") ? checkArea(v("pin")) : null;
@@ -828,7 +849,9 @@
     return d.toISOString().slice(0, 10);
   }
   function prettyDate(iso) {
-    try { return new Date(iso + "T00:00:00Z").toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" }); } catch (e) { return iso; }
+    // The year is shown only when it isn't the current year (e.g. a January date picked in December).
+    const otherYear = String(iso).slice(0, 4) !== today().slice(0, 4);
+    try { return new Date(iso + "T00:00:00Z").toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short", ...(otherYear ? { year: "numeric" } : {}), timeZone: "UTC" }); } catch (e) { return iso; }
   }
   function mountBooking(root) {
     const pre = F.draft(C, store.get("cmi-booking"));
@@ -886,15 +909,24 @@
     function selectedCount() { return $$('input[name="b-svc"]:checked, input[name="b-need"]:checked', f).length; }
 
     // Prefill from the estimator (or ?service=ID).
-    const picker = carPicker($("#b-brand", f), $("#b-model", f), $("#b-model-other", f), () => { invalidateEstimate(); ["b-brand", "b-model", "b-model-other"].forEach((id) => { const el = $("#" + id, f); if (el.getAttribute("aria-invalid") === "true") fieldError(el, ""); }); });
-    if (brandById[pre.brand]) picker.set(pre.brand, pre.model || "");
+    // Fuel: petrol by default; EV and hybrid models set it automatically (the customer can still change it).
+    let fuelAuto = false;
+    const autoFuel = () => {
+      const flags = picker.get().flags, fuel = flags.includes("e") ? "electric" : flags.includes("y") ? "hybrid" : "";
+      if (fuel) { setRadio("b-fuel", fuel); fuelAuto = true; }
+      else if (fuelAuto) { setRadio("b-fuel", "petrol"); fuelAuto = false; }
+    };
+    $$('input[name="b-fuel"]', f).forEach((r) => r.addEventListener("change", () => { fuelAuto = false; }));
+    const picker = carPicker($("#b-brand", f), $("#b-model", f), $("#b-model-other", f), () => { autoFuel(); invalidateEstimate(); ["b-brand", "b-model", "b-model-other"].forEach((id) => { const el = $("#" + id, f); if (el.getAttribute("aria-invalid") === "true") fieldError(el, ""); }); });
+    if (brandById[pre.brand]) { picker.set(pre.brand, pre.model || ""); autoFuel(); }
+    if (pre.fuel && C.fuels.some((x) => x.id === pre.fuel)) { setRadio("b-fuel", pre.fuel); fuelAuto = false; }
     (pre.services || []).forEach((id) => { const c = f.querySelector(`input[name="b-svc"][value="${id}"]`); if (c) c.checked = true; });
     if ((pre.services || []).length) more.open = true;
     if (pre.name) $("#b-name", f).value = pre.name;
     notes.value = [pre.symptoms, pre.lights && pre.lights.length ? "Warning lights: " + pre.lights.join(", ") : ""].filter(Boolean).join("\n");
     if (pre.area) { if (/^\d{6}$/.test(pre.area)) $("#b-pin", f).value = pre.area; else $("#b-address", f).value = pre.area; }
     const dateIn = $("#b-date", f), dateField = $("[data-b-date-field]", f);
-    dateIn.min = today();
+    dateIn.min = today(); dateIn.max = lastDay();
     if (pre.date && !F.dateError(pre.date, today())) {
       if (pre.date === today()) setRadio("b-day", "today");
       else if (pre.date === isoPlusDays(today(), 1)) setRadio("b-day", "tomorrow");
@@ -928,8 +960,8 @@
     // A carried price is valid only while the car, jobs, quantities and pickup stay the same.
     function priceSelection() {
       const v = picker.get();
-      // Only the car and the jobs change the price. Pickup, drop-off and the PIN don't, so they keep the estimate.
-      return JSON.stringify([v.brandId, v.model.toLowerCase(),
+      // Only the car (incl. fuel) and the jobs change the price. Pickup, drop-off and the PIN don't, so they keep the estimate.
+      return JSON.stringify([v.brandId, v.model.toLowerCase(), radioVal("b-fuel"),
         $$('input[name="b-svc"]:checked', f).map((cb) => [cb.value, quantities[cb.value] || 1])]);
     }
     const originalSelection = priceSelection();
@@ -969,7 +1001,9 @@
 
     // Day buttons show the real date; on "Today", time slots that have already passed are switched off.
     const dayLabel = (iso) => { try { return new Date(iso + "T00:00:00Z").toLocaleDateString("en-IN", { weekday: "short", day: "numeric", timeZone: "UTC" }); } catch (e) { return ""; } };
-    $$("[data-b-day-sub]", f).forEach((el) => { el.textContent = dayLabel(isoPlusDays(today(), Number(el.dataset.bDaySub))); });
+    let dayBase = today();
+    const labelDays = () => $$("[data-b-day-sub]", f).forEach((el) => { el.textContent = dayLabel(isoPlusDays(dayBase, Number(el.dataset.bDaySub))); });
+    labelDays();
     function slotEnds() {   // "Morning (7–12)" … "Night (8–11:30)" → end hour on a 24-hour clock
       let last = 0;
       return B.timeSlots.map((t) => {
@@ -988,24 +1022,37 @@
         return g("hour") + g("minute") / 60;
       } catch (e) { return new Date().getHours(); }
     }
+    // A slot stops taking requests 30 minutes before it ends; the check repeats every minute while the page is open.
+    const SLOT_CUTOFF = 0.5;
+    const dayFirst = $('input[name="b-day"]', f), timeFirst = $('input[name="b-time"]', f);
     function updateSlots() {
+      let dropped = false;
+      // Still open after midnight: "Tomorrow" is now today, and a "Today" choice (yesterday) has to be made again.
+      if (today() !== dayBase) {
+        const was = radioVal("b-day"); dayBase = today(); labelDays(); dateIn.min = today(); dateIn.max = lastDay();
+        if (was === "tomorrow") setRadio("b-day", "today");
+        else if (was === "today") { $('input[name="b-day"][value="today"]', f).checked = false; toggleDate(); fieldError(dayFirst, "The date has changed. Please choose the day again."); dropped = true; }
+      }
       const isToday = radioVal("b-day") === "today", h = nowHourIST();
       let anyOff = false;
       $$('input[name="b-time"]', f).forEach((r) => {
         const i = B.timeSlots.indexOf(r.value);
-        const off = isToday && i >= 0 && h >= ends[i];
+        const off = isToday && i >= 0 && h >= ends[i] - SLOT_CUTOFF;
         r.disabled = off; r.closest(".seg-opt").classList.toggle("off", off);
-        if (off) { anyOff = true; if (r.checked) setRadio("b-time", ""); }
+        if (off) { anyOff = true; if (r.checked) { setRadio("b-time", ""); fieldError(timeFirst, "That time has passed. Please choose another time."); dropped = true; } }
       });
       const note = $("[data-b-passed]", f); if (note) note.hidden = !anyOff;
       // Late at night "Today" has no slots left.
       const todayBtn = $('input[name="b-day"][value="today"]', f);
-      const closed = h >= Math.max(...ends);
+      const closed = h >= Math.max(...ends) - SLOT_CUTOFF;
       todayBtn.disabled = closed; todayBtn.closest(".seg-opt").classList.toggle("off", closed);
-      if (closed && todayBtn.checked) { todayBtn.checked = false; toggleDate(); }
+      if (closed && todayBtn.checked) { todayBtn.checked = false; toggleDate(); fieldError(dayFirst, "Today's slots are over. Please choose another day."); dropped = true; }
+      return dropped;
     }
-    $$('input[name="b-day"]', f).forEach((r) => r.addEventListener("change", updateSlots));
+    $$('input[name="b-day"]', f).forEach((r) => r.addEventListener("change", () => { fieldError(dayFirst, ""); updateSlots(); }));
+    $$('input[name="b-time"]', f).forEach((r) => r.addEventListener("change", () => fieldError(timeFirst, "")));
     updateSlots();
+    setInterval(updateSlots, 60000);
 
     // Optional: fill the pickup address from the phone's location. Typing always works too.
     const addrIn = $("#b-address", f), locBtn = $("[data-b-locate]", f), locMsg = $("[data-b-loc-msg]", f), mapBox = $("[data-b-map]", f);
@@ -1100,7 +1147,8 @@
         for (const el of $$("[data-b-qty-for]", f)) ok = fieldError(el, F.quantityError(el.value, svcById[el.dataset.bQtyFor].qty.max)) && ok;
       }
       if (i === 1) {
-        ok = fieldError($("#b-name", f), $("#b-name", f).value.trim().length >= 2 ? "" : "Enter your name.") && ok;
+        if (updateSlots()) ok = false;   // a chosen slot may have passed while the form was open
+        ok = fieldError($("#b-name", f), $("#b-name", f).value.trim().length >= 2 ? "" : NAME_MSG) && ok;
         ok = fieldError($("#b-mobile", f), cleanMobile($("#b-mobile", f).value) ? "" : "Enter a valid 10-digit Indian mobile number.") && ok;
         if (radioVal("b-pickup") === "yes") {
           ok = fieldError($("#b-address", f), $("#b-address", f).value.trim().length >= 5 ? "" : "Enter the pickup address.") && ok;
@@ -1127,7 +1175,7 @@
       return {
         name: $("#b-name", f).value.trim(), mobile: cleanMobile($("#b-mobile", f).value), contactMethod: "WhatsApp",
         brand: v.brandName, model: v.model, registration: "",
-        year: estimateValid && pre.year ? String(pre.year) : "", fuel: estimateValid && pre.fuel ? pre.fuel : v.flags.includes("e") ? "electric" : v.flags.includes("y") ? "hybrid" : "",
+        year: estimateValid && pre.year ? String(pre.year) : "", fuel: radioVal("b-fuel") || (v.flags.includes("e") ? "electric" : v.flags.includes("y") ? "hybrid" : "petrol"),
         services,
         serviceItems: $$('input[name="b-svc"]:checked', f).map((i) => ({ id: i.value, qty: svcById[i.value].qty ? Number(quantities[i.value] || 1) : 1 })),
         partsGrade, category,
@@ -1340,12 +1388,21 @@
       document.addEventListener("focusin", (e) => { if (typingField(e.target)) document.body.classList.add("is-typing"); });
       document.addEventListener("focusout", (e) => { if (!typingField(e.relatedTarget)) document.body.classList.remove("is-typing"); });
     }
+    // Phones: hide the bottom action bar while the calculator fills the middle of the screen (its price bar has Book + WhatsApp).
+    if (mobileActions && typeof IntersectionObserver !== "undefined") {
+      const onScreen = new Set();
+      const io = new IntersectionObserver((entries) => {
+        entries.forEach((e) => { e.isIntersecting ? onScreen.add(e.target) : onScreen.delete(e.target); });
+        document.body.classList.toggle("est-on-screen", onScreen.size > 0);
+      }, { rootMargin: "-30% 0px -30% 0px" });
+      $$("[data-estimator] form").forEach((el) => io.observe(el));
+    }
     wireWhatsApp();
     $$("[data-phone]").forEach((el) => { el.textContent = B.phoneDisplay; });
     const menu = $(".menu-btn"), nav = $(".nav");
     if (menu && nav) {
-      const closeMenu = () => { nav.classList.remove("open"); menu.setAttribute("aria-expanded", "false"); };
-      menu.addEventListener("click", () => { const open = nav.classList.toggle("open"); menu.setAttribute("aria-expanded", String(open)); });
+      const closeMenu = () => { nav.classList.remove("open"); menu.setAttribute("aria-expanded", "false"); document.documentElement.classList.remove("menu-open"); };
+      menu.addEventListener("click", () => { const open = nav.classList.toggle("open"); menu.setAttribute("aria-expanded", String(open)); document.documentElement.classList.toggle("menu-open", open); });
       nav.addEventListener("click", (e) => { if (e.target.closest("a")) closeMenu(); });
       document.addEventListener("keydown", (e) => { if (e.key === "Escape" && nav.classList.contains("open")) { closeMenu(); menu.focus(); } });
       document.addEventListener("click", (e) => { if (!nav.contains(e.target) && !menu.contains(e.target)) closeMenu(); });

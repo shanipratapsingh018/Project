@@ -12,7 +12,8 @@
   }
 
   function formatRange(r) {
-    if (r[0] === r[1]) return formatINR(r[0]);
+    if (r[0] === r[1]) return r[0] === 0 ? "Free" : formatINR(r[0]);
+    if (r[0] === 0) return "Up to " + formatINR(r[1]);
     return formatINR(r[0]) + " – " + formatINR(r[1]);
   }
 

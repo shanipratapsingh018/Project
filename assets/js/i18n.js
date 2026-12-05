@@ -1,8 +1,29 @@
 /* Translate display text without replacing controls, event listeners or canonical values. */
 (function() {
-  const dictionary = window.CMI_HI || {}, nodes = new WeakMap(), attributes = new WeakMap();
-  const folded = new Map(Object.entries(dictionary).map(([key,value])=>[key.toLowerCase(),value]));
-  let language = "en", queued = false;
+  // The Hindi word list (hi.js) is loaded only when someone switches to Hindi, so English visitors don't download it.
+  let dictionary = {}, folded = new Map(), loading = null;
+  const nodes = new WeakMap(), attributes = new WeakMap();
+  function useDictionary(d) { dictionary = d || {}; folded = new Map(Object.entries(dictionary).map(([key,value])=>[key.toLowerCase(),value])); }
+  useDictionary(window.CMI_HI);
+  const hasDictionary = () => Object.keys(dictionary).length > 0;
+  function load() {
+    if (hasDictionary()) return Promise.resolve();
+    if (loading) return loading;
+    loading = new Promise((resolve, reject) => {
+      const me = document.querySelector('script[src*="assets/js/i18n.js"]');
+      const script = document.createElement("script");
+      script.src = me ? me.src.replace(/i18n\.js/, "hi.js") : "assets/js/hi.js";
+      script.onload = () => { useDictionary(window.CMI_HI); hasDictionary() ? resolve() : reject(new Error("Hindi word list is empty")); };
+      script.onerror = () => { loading = null; reject(new Error("Hindi word list did not load")); };
+      document.head.appendChild(script);
+    });
+    return loading;
+  }
+  function unavailable() {
+    document.documentElement.lang = "en";
+    document.querySelectorAll(".lang-toggle").forEach(button => { button.disabled = true; button.lang = "hi"; button.title = "Hindi could not load. Refresh to try again."; });
+  }
+  let language = "en", queued = false, requested = "en";
   const normalize = s => s.replace(/\s+/g, " ").trim();
   function translate(source) {
     const key = normalize(source);
@@ -12,6 +33,18 @@
     if (key === "/ Book") return "/ बुकिंग";
     if ((m = /^\/ (.+)$/.exec(key))) { const suffix=translate(m[1]); return suffix===m[1] ? source : "/ "+suffix; }
     if ((m = /^Step (\d+) of (\d+)$/.exec(key))) return `चरण ${m[1]} / ${m[2]}`;
+    if ((m = /^(.+) is in Indore\. Enter your 6-digit PIN code to confirm free pickup and drop\.$/.exec(key))) return `${m[1]} इंदौर में है। मुफ़्त पिकअप और ड्रॉप पक्का करने के लिए अपना 6 अंकों का पिन कोड लिखें।`;
+    if ((m = /^\. Tell us your car, the problem and your address with PIN (\d{6})\.$/.exec(key))) return `। हमें अपनी कार, समस्या और पिन ${m[1]} के साथ अपना पता बताएँ।`;
+    if ((m = /^Up to (₹[\d,]+)( \+ parts)?$/.exec(key))) return `${m[1]} तक${m[2] ? " + पार्ट्स" : ""}`;
+    if ((m = /^(₹[\d,]+ – ₹[\d,]+|₹[\d,]+) \+ parts$/.exec(key))) return `${m[1]} + पार्ट्स`;
+    if ((m = /^(.+) quoted by model$/.exec(key))) { const t = translate(m[1]); return `${t === m[1] ? m[1] : t} — मॉडल के अनुसार कोटेशन`; }
+    if ((m = /^• (.+)$/.exec(key))) { const t = translate(m[1]); return t === m[1] ? source : "• " + t; }
+    if ((m = /^Labour (.+?) · Parts (.+)$/.exec(key))) return `लेबर ${translate(m[1])} · पार्ट्स ${translate(m[2])}`;
+    if ((m = /^Labour (.+?) · (.+)$/.exec(key))) return `लेबर ${translate(m[1])} · ${translate(m[2])}`;
+    if ((m = /^— (.+)$/.exec(key))) { const t = translate(m[1]); return t === m[1] ? source : source.match(/^\s*/)[0] + "— " + t; }
+    if ((m = /^Estimated total( \+ parts quoted by model)?( incl\. (.+?))?( · other jobs quoted separately)?( · Typical time: (.+))?$/.exec(key)) && key !== "Estimated total") {
+      return "अनुमानित कुल" + (m[1] ? " + मॉडल के अनुसार पार्ट्स" : "") + (m[2] ? " (" + translate(m[3]) + " सहित)" : "") + (m[4] ? " · बाकी काम का कोटेशन अलग से" : "") + (m[5] ? " · सामान्य समय: " + translate(m[6]) : "");
+    }
     if ((m = /^Enter a whole number from 1 to (\d+)\.$/.exec(key))) return `1 से ${m[1]} तक की पूरी संख्या लिखें।`;
     if ((m = /^Please choose your (.+)\.$/.exec(key))) return "कृपया निर्माता, मॉडल, वर्ष, ईंधन और वाहन श्रेणी चुनें।";
     if ((m = /^We'll contact you on (.+) to confirm the slot and quotation\. Your booking is confirmed only after we call or message you\.$/.exec(key))) return `समय और कोटेशन की पुष्टि के लिए हम ${m[1]} पर संपर्क करेंगे। हमारी कॉल या संदेश के बाद ही बुकिंग पक्की होगी।`;
@@ -51,6 +84,9 @@
     queued = true; queueMicrotask(() => { queued = false; apply(language); });
   });
   function apply(lang) {
+    requested = lang;
+    // Switching back to English before the word list arrives must win, so re-check what was asked for last.
+    if (lang === "hi" && !hasDictionary()) { load().then(() => { if (requested === "hi") apply("hi"); }, unavailable); return; }
     observer.disconnect(); language = lang === "hi" ? "hi" : "en";
     document.documentElement.lang = language; document.head.lang = "en";
     const parents = new Map(), walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
@@ -97,5 +133,5 @@
     });
     observer.observe(document.body, {childList:true,subtree:true,characterData:true});
   }
-  window.CMI_I18N = {apply, translate, available:Object.keys(dictionary).length>0};
+  window.CMI_I18N = {apply, translate, load, available:true};
 })();
