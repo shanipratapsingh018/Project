@@ -1,3 +1,19 @@
+# v2.9.0 — Fixes from the 5 Dec 2026 audit (bugs 2–20)
+
+- **404 page:** the `base` tag now comes first in the head, so a wrong link inside a folder (e.g. /services/old-link) shows the styled error page.
+- **Calculator on small phones:** price and Book button share one row, and the bottom Call/WhatsApp/Book bar steps aside while the calculator is on screen (36% → 15% of a 360×640 screen covered).
+- **Speed:** header/footer logo is a 192 px WebP (11 KB, was the 719 KB PNG); background watermark is a 520 px WebP (29 KB). The Hindi word list (hi.js) loads only when someone switches to Hindi.
+- **Icons:** favicon.ico, 96 px PNG icon, 180 px Apple touch icon, 192/512 px app icons and site.webmanifest.
+- **PIN checker:** 56 well-known Indore areas (Palasia, Bhawarkua, Sapna Sangeeta, Scheme 54, Silicon City, Super Corridor…) now ask for the PIN instead of "We couldn't find that locality"; Choithram / Choithram Mandi map to 452012; area names with numbers (Scheme 54, MR 10) are no longer read as PIN typos.
+- **Hindi:** PIN results, the calculator breakdown (labour, parts, total, typical time, every service's included work, notes), the About opening-hours line and the Vijay Nagar pickup line are translated. Searching in Hindi (e.g. ब्रेक) finds services in the calculator and on the services page.
+- **Owner login:** a frame guard stops the page from being shown inside another website; form text is 16 px on phones so iPhones don't zoom in. (admin 2.3.1)
+- **Prices:** zero prices read "Free" and "Up to ₹200 + parts" instead of "₹0" and "₹0 – ₹200"; a job with no parts shows "No parts".
+- **Booking:** clearer name message ("Enter your full name (at least 2 letters)."); a Fuel choice (petrol by default, set automatically for EV and hybrid models) so every booking has a fuel; dates limited to 60 days ahead, with the year shown when it isn't this year; slots stop 30 minutes before they end, and the day labels and slots stay correct if the page is left open past midnight.
+- **Calculator:** an invalid quantity (0, 2.5, 999) shows no price until it is fixed.
+- **Phones:** the page no longer scrolls behind the open menu; small text links have 40 px tap areas.
+- Removed the leftover public files address-update-20261103.txt and _headers.
+- New test suite tests/dec_audit_fixes_test.py (41 checks); new unit tests for areas, the date limit and zero prices.
+
 # v2.8.3 — Cleaner homepage on mobile
 
 - Hero: removed the brands sentence; the pickup line is now just "Free pickup & drop · Check your PIN" (the PIN list stays on the pickup page).
