@@ -2,7 +2,7 @@
 
 - Car wash page now shows 10 pictures of the wash, in order and with the same car in every step: pre-rinse, snow foam, hand wash, wheels and tyres, pressure rinse, drying, interior vacuum, dashboard wipe, tyre shine, ready to drive.
 - The page's top picture is now the snow-foam step (it was showing an engine photo by mistake).
-- The pictures are AI-generated illustrations of the Car Repair Wala wash bay; the alt text says so and a note under the pictures reads "Demo visuals of our wash process." WebP at 480 and 960 px (1.2 MB for all 20 files, lazy-loaded except the top picture).
+- The pictures are AI-generated illustrations of the Car Repair Wala wash bay; the alt text says so and a note under the pictures reads "Demo visuals" WebP at 480 and 960 px (1.2 MB for all 20 files, lazy-loaded except the top picture).
 - Hindi text added for the new section. Title, description and prices are unchanged.
 
 # v2.9.2 — Car lockout / door unlock page
