@@ -1161,3 +1161,14 @@ legend.sr-only { position: absolute; }
 .lockout-art svg { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; border-radius: var(--r); border: 1px solid var(--steel); }
 @media (max-width: 900px) { .lockout-art svg { aspect-ratio: 16 / 10; } }
 .lockout-card { border-top: 4px solid var(--signal); }
+
+/* Car wash step-by-step pictures */
+.wash-steps { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 18px 16px; }
+.wash-steps .photo img { aspect-ratio: 4 / 3; height: auto; }
+.wash-steps figcaption { display: grid; gap: 2px; font-size: .86rem; line-height: 1.35; color: var(--ink-2); }
+.wash-steps figcaption b { display: flex; align-items: center; gap: 8px; font-size: .95rem; color: var(--ink); }
+.wash-step-no { flex: none; display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--signal); color: var(--ink); font-weight: 700; font-size: .78rem; }
+.wash-steps-note { margin: 18px 0 0; font-size: .8rem; color: var(--ink-2); }
+@media (max-width: 1000px) { .wash-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 12px; } }
+.wash-steps > li, .wash-steps .photo { min-width: 0; }
+.wash-steps figcaption, .wash-steps figcaption b { overflow-wrap: anywhere; min-width: 0; }
