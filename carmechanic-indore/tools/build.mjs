@@ -466,7 +466,7 @@ const washHero = () => `<figure class="photo page-hero-photo">${washImg(WASH_STE
 const washSteps = () => `<section class="band band--white" id="wash-steps"><div class="wrap">
   <div class="section-head"><span class="eyebrow">Step by step</span><h2>How we wash your car</h2><p>Every foam wash follows the same steps, outside first and then the inside.</p></div>
   <ol class="wash-steps">${WASH_STEPS.map((x, i) => `<li><figure class="photo">${washImg(x, { sizes: "(max-width: 600px) 100vw, (max-width: 1000px) 50vw, 20vw" })}<figcaption><b><span class="wash-step-no">${i + 1}</span>${esc(x.title)}</b><span>${esc(x.text)}</span></figcaption></figure></li>`).join("")}</ol>
-  <p class="wash-steps-note">These pictures are AI-generated illustrations of our wash process.</p>
+  <p class="wash-steps-note">Demo visuals of our wash process.</p>
 </div></section>`;
 
 const LANDING_PAGES = [
