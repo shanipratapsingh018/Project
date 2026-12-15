@@ -60,9 +60,9 @@
   function wireWhatsApp(root = document) {
     $$("[data-wa]", root).forEach((a) => {
       const svc = a.getAttribute("data-wa");
-      const msg = svc && svc !== "general"
+      const msg = a.getAttribute("data-wa-text") || (svc && svc !== "general"
         ? `Hello ${B.name}, I'd like a quote for: ${svc}.\nCar (make/model/year): \nArea / PIN: `
-        : `Hello ${B.name}, I'd like to book a car service.\nCar (make/model/year): \nService needed: \nArea / PIN: `;
+        : `Hello ${B.name}, I'd like to book a car service.\nCar (make/model/year): \nService needed: \nArea / PIN: `);
       a.href = waUrl(msg);
       a.target = "_blank"; a.rel = "noopener";
     });

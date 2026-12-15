@@ -24,7 +24,7 @@ const B = C.business;
 const backendContext = { window: {} };
 runInNewContext(readFileSync(join(ROOT, "assets/js/backend-config.js"), "utf8"), backendContext, { timeout: 1000 });
 const ONLINE_BOOKING = Boolean(B.bookingEndpoint || backendContext.window.GW_BACKEND?.bookingEnabled);
-const VERSION = "2.9.1";
+const VERSION = "2.9.2";
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const svc = Object.fromEntries(C.services.map((s) => [s.id, s]));
 const candidateUrl = process.env.SITE_URL || B.siteUrl;
@@ -365,7 +365,7 @@ const RELATED_SERVICES = {
   'car-ac-repair-indore.html':['car-service-indore.html','car-battery-electrical-indore.html'],
   'brake-clutch-repair-indore.html':['suspension-steering-repair-indore.html','car-service-indore.html'],
   'engine-diagnostics-indore.html':['car-battery-electrical-indore.html','car-service-indore.html'],
-  'car-battery-electrical-indore.html':['engine-diagnostics-indore.html','car-ac-repair-indore.html'],
+  'car-battery-electrical-indore.html':['engine-diagnostics-indore.html','car-ac-repair-indore.html','car-lockout-door-unlock-indore.html'],
   'suspension-steering-repair-indore.html':['brake-clutch-repair-indore.html','car-service-indore.html'],
   'denting-painting-indore.html':['accident-repair-indore.html','car-detailing-indore.html'],
   'car-detailing-indore.html':['car-wash-indore.html','denting-painting-indore.html','car-service-indore.html'],
@@ -588,6 +588,99 @@ function landingPage(p) {
 </div></section>
 ${faqBlock(p.faqs)}
 ${ctaBand(p.cta)}`;
+  return layout({ file: p.file, title: p.h1 + " | " + B.name, desc: p.desc, body, ld, navKey: "services.html" });
+}
+
+/* --------------------------- Car lockout (door unlock) page --------------------------- */
+// The workshop confirmed (Dec 2026): on-site door unlock when the key is locked inside, anywhere in Indore,
+// during opening hours, from ₹1,000 for a small car. It does NOT make new or duplicate keys.
+const LOCKOUT_FROM = "₹1,000";
+const LOCKOUT_WA = `Hello ${B.name}, my car is locked with the key inside. Please help.\nMy location (or send live location): \nCar make & model: \nName: `;
+const lockoutArt = `<figure class="photo page-hero-photo lockout-art"><svg viewBox="0 0 800 600" role="img" aria-label="Illustration: car key left on the seat of a locked car">
+<defs><linearGradient id="lk-bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b3036"/><stop offset="1" stop-color="#16191d"/></linearGradient>
+<linearGradient id="lk-glass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8fa6b8" stop-opacity=".55"/><stop offset="1" stop-color="#3c4d5b" stop-opacity=".35"/></linearGradient></defs>
+<rect width="800" height="600" fill="url(#lk-bg)"/>
+<path d="M90 520 L90 250 Q90 150 200 120 L560 120 Q640 120 690 200 L740 300 L740 520 Z" fill="#3b4149"/>
+<path d="M140 300 L140 250 Q140 180 220 165 L540 165 Q600 165 640 225 L680 300 Z" fill="url(#lk-glass)" stroke="#5b636d" stroke-width="6"/>
+<path d="M230 300 L250 205 Q258 175 300 175 L360 175 Q395 175 395 215 L395 300 Z" fill="#1f2328" opacity=".85"/>
+<rect x="210" y="296" width="250" height="70" rx="26" fill="#23272c"/>
+<g transform="translate(300 312) rotate(-12)"><rect x="0" y="0" width="86" height="40" rx="12" fill="#0f1114" stroke="#6b737d" stroke-width="3"/><circle cx="24" cy="20" r="6" fill="#6b737d"/><circle cx="44" cy="20" r="6" fill="#6b737d"/><circle cx="64" cy="20" r="6" fill="#6b737d"/></g>
+<ellipse cx="343" cy="325" rx="78" ry="44" fill="none" stroke="#ff6b1a" stroke-width="7"/>
+<rect x="470" y="360" width="56" height="14" rx="7" fill="#5b636d"/>
+<path d="M90 420 H740" stroke="#2b3036" stroke-width="4"/>
+<g transform="translate(590 380)"><circle r="78" fill="#ff6b1a"/><rect x="-30" y="-6" width="60" height="46" rx="8" fill="#fff"/><path d="M-18 -6 V-26 Q-18 -46 2 -46 Q22 -46 22 -30" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round"/><circle cx="0" cy="14" r="7" fill="#ff6b1a"/><rect x="-3" y="14" width="6" height="14" rx="3" fill="#ff6b1a"/></g>
+<text x="40" y="575" fill="#ffffff" fill-opacity=".35" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="20" letter-spacing="3">ILLUSTRATION</text>
+</svg></figure>`;
+const LOCKOUT_PAGE = { file: "car-lockout-door-unlock-indore.html", nav: "Car lockout & door unlock", short: "car door unlock", serviceType: "Car lockout service (door unlock)",
+  h1: "Car locked with the key inside? Door unlock in Indore", eyebrow: "Indore · We come to you · 7 AM – 11:30 PM",
+  desc: "Car locked with the key inside in Indore? Call or WhatsApp with your location and car model. Our team comes to you and opens the door. From ₹1,000.",
+  lead: `Key left on the seat and the doors are locked? Call or WhatsApp us with your location and car model. We confirm the charge and arrival time on the call, then our team comes to you and opens the door. Door unlock starts from ${LOCKOUT_FROM}.`,
+  faqs: [
+    { q: "How much does car door unlocking cost?", a: `It starts from ${LOCKOUT_FROM} for a small car. The final charge depends on your car, and we confirm it on the call before the team leaves.` },
+    { q: "How long will it take to reach me?", a: "It depends on where you are in Indore and the traffic. We tell you the expected arrival time on the call." },
+    { q: "My car key is lost, not locked inside. Can you help?", a: "We open doors when the key is inside the car. We don't make new or duplicate keys. For a lost key, contact your car brand's authorised dealer for a replacement key." },
+    { q: "Do you open cars at night?", a: "We work every day from 7 AM to 11:30 PM. Outside these hours we can't send the team." },
+    { q: "Which areas do you cover?", a: "Anywhere in Indore. Share your exact location or a live location on WhatsApp so the team can find you quickly." }
+  ],
+  related: [["car-battery-electrical-indore.html", "Car battery and electrical repair in Indore"], ["car-service-indore.html", "Periodic car service in Indore"], ["contact.html", "Contact and directions"]],
+  render: (p) => lockoutPage(p) };
+LANDING_PAGES.push(LOCKOUT_PAGE);
+
+function lockoutPage(p) {
+  const crumbs = [{ "@type": "ListItem", position: 1, name: "Home", item: url("index.html") }, { "@type": "ListItem", position: 2, name: "Services", item: url("services.html") }, { "@type": "ListItem", position: 3, name: p.nav, item: url(p.file) }];
+  const ld = [
+    { "@context": "https://schema.org", "@type": "Service", name: p.h1, serviceType: p.serviceType, provider: { "@type": "AutoRepair", name: B.name, telephone: B.phoneE164 }, areaServed: { "@type": "City", name: B.city }, description: p.desc },
+    { "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: crumbs },
+    faqLd(p.faqs)
+  ];
+  const waBtn = (label, cls = "") => `<a class="btn btn--wa${cls}" data-wa="${esc(p.nav)}" data-wa-text="${esc(LOCKOUT_WA)}" href="https://wa.me/${B.whatsapp}">${ic("wa")}${label}</a>`;
+  const callBtn = (cls = "") => `<a class="btn${cls}" href="tel:${B.phoneE164}" data-tel>${ic("phone")}Call ${esc(B.phoneDisplay)}</a>`;
+  const body = `
+<section class="page-hero page-hero--photo lockout-hero"><div class="wrap">
+  <div class="page-hero-copy">
+  <p class="crumbs"><a href="index.html">Home</a> / <a href="services.html">Services</a> / ${esc(p.nav)}</p>
+  <span class="eyebrow">${esc(p.eyebrow)}</span>
+  <h1>${esc(p.h1)}</h1>
+  <p>${esc(p.lead)}</p>
+  <div class="hero-ctas">${callBtn()}${waBtn("WhatsApp your location")}</div>
+  <ul class="lockout-facts"><li><b>From ${esc(LOCKOUT_FROM)}</b><span>Charge confirmed on the call</span></li><li><b>We come to you</b><span>Anywhere in ${esc(B.city)}</span></li><li><b>7 AM – 11:30 PM</b><span>Every day</span></li></ul>
+  </div>
+  ${lockoutArt}
+</div></section>
+<section class="band band--white"><div class="wrap two-col">
+  <div class="prose">
+    <h2 style="margin-top:0">What to do right now</h2>
+    <ol class="steps steps--service">
+      <li><h3>Stay safe</h3><p>Wait in a safe, shaded spot near the car. Don't break the glass or push wires into the door; that can damage the seals and wiring.</p></li>
+      <li><h3>Call or WhatsApp us</h3><p>Send your location (a live location is best) and your car's make and model.</p></li>
+      <li><h3>Confirm the charge</h3><p>We tell you the charge and the expected arrival time on the call. The team leaves only after you say OK.</p></li>
+      <li><h3>Door opened</h3><p>The technician opens the door and hands the car back to you.</p></li>
+    </ol>
+    <h2>When to call us</h2>
+    <ul><li>The key is on the seat or in the ignition and the doors are locked.</li><li>The car locked itself after you shut the door with the key inside.</li><li>The spare key is at home, too far away to fetch quickly.</li></ul>
+    <h2>Price</h2>
+    <p>Door unlock starts from <b>${esc(LOCKOUT_FROM)}</b> for a small car. Bigger cars can cost more. We tell you the exact charge on the call before the team leaves, so you know it up front.</p>
+    <h2>Key lost, not locked inside?</h2>
+    <p class="notice">We open doors when the key is inside the car. We don't make new or duplicate keys. If your key is lost, contact your car brand's authorised dealer for a replacement key.</p>
+    <h2>For your safety</h2>
+    <p>This service is only for the vehicle owner or an authorised driver.</p>
+    <h2>Related pages</h2><ul data-related-services>${p.related.map(([f, label]) => `<li><a href="${f}">${esc(label)}</a></li>`).join("")}</ul>
+  </div>
+  <aside style="display:grid;gap:18px;align-content:start" aria-label="Get help with a car lockout">
+    <div class="side-card lockout-card">
+      <h3>Locked out right now?</h3>
+      <p class="small muted">Call or WhatsApp with your location and car model. We confirm the charge before the team leaves.</p>
+      ${callBtn(" btn--block")}
+      ${waBtn("Send location on WhatsApp", " btn--block")}
+      <p class="small muted" style="margin:0">From ${esc(LOCKOUT_FROM)} · ${esc(B.city)} · 7 AM – 11:30 PM daily</p>
+    </div>
+  </aside>
+</div></section>
+${faqBlock(p.faqs)}
+<section class="cta-band"><div class="wrap">
+  <h2>Car locked with the key inside?</h2>
+  <div class="hero-ctas">${callBtn()}${waBtn("WhatsApp your location")}</div>
+</div></section>`;
   return layout({ file: p.file, title: p.h1 + " | " + B.name, desc: p.desc, body, ld, navKey: "services.html" });
 }
 
@@ -1085,7 +1178,7 @@ const pages = {
   "estimate.html": estimatePage(), "gallery.html": galleryPage(), "reviews.html": reviewsPage(), "about.html": aboutPage()
 };
 SERVICE_PAGES.forEach((p) => { pages[p.file] = servicePage(p); });
-LANDING_PAGES.forEach((p) => { pages[p.file] = landingPage(p); });
+LANDING_PAGES.forEach((p) => { pages[p.file] = p.render ? p.render(p) : landingPage(p); });
 for (const file of ["accident-repair-indore.html", "emergency-car-repair-indore.html"]) {
   if (!pages[file] && existsSync(join(ROOT, file))) unlinkSync(join(ROOT, file));
 }

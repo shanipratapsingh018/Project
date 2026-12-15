@@ -1,3 +1,10 @@
+# v2.9.2 — Car lockout / door unlock page
+
+- New page `car-lockout-door-unlock-indore.html` for people searching "car locked, key inside": on-site door unlock anywhere in Indore, 7 AM–11:30 PM, from ₹1,000 for a small car (charge confirmed on the call). The garage confirmed it does not make new or duplicate keys, so the page says so and points lost-key searches to the brand dealer.
+- Own layout (call / WhatsApp first, no estimator or pickup form), illustrated hero, 4 steps, price, lost-key note, an owner / authorised driver note (no ID or RC check is promised) and 5 FAQs with FAQ schema.
+- WhatsApp buttons can now carry a page-specific message (`data-wa-text`); the lockout page asks for live location and car model.
+- Linked from the footer, sitemap, AI files and the battery & electrical page. Hindi text added for the whole page.
+
 # v2.9.1 — Suspension page search snippet
 
 - Suspension page title is now "Shocker & Suspension Repair Indore | Car Repair Wala" and the description mentions shocker (shock absorber) noise, bumpy ride and pulling to one side, to match searches like "shock up repair centre" (34 impressions, 0 clicks in the last 28 days). No other page changed.
