@@ -448,10 +448,36 @@ const brandModels = (id) => {
   return { now: now.map((m) => m[0]), old: ms.filter((m) => (m[2] || "").includes("o")).map((m) => m[0]),
     byCat: Object.fromEntries(["hatchback", "sedan", "suv"].map((c) => [c, now.filter((m) => m[1] === c).map((m) => m[0])])) };
 };
+/* Stock photos hotlinked from Unsplash's CDN (Unsplash License; photographer credited under each photo). */
+const UNSPLASH_UTM = "?utm_source=car_repair_wala&utm_medium=referral";
+const uSrc = (id, w, ar) => `https://images.unsplash.com/${id}?auto=format&fit=crop&q=70&w=${w}${ar ? `&h=${Math.round(w / ar)}` : ""}`;
+function uFigure(x, { cls = "", ar = 4 / 3, sizes = "(max-width: 900px) 100vw, 40vw", eager = false, caption = true } = {}) {
+  const credit = `Photo: <a href="https://unsplash.com/@${x.user}${UNSPLASH_UTM}" rel="noopener" target="_blank">${esc(x.by)}</a> / <a href="https://unsplash.com/${UNSPLASH_UTM}" rel="noopener" target="_blank">Unsplash</a>`;
+  return `<figure class="photo uphoto ${cls}"><img src="${uSrc(x.id, 800, ar)}" srcset="${uSrc(x.id, 480, ar)} 480w, ${uSrc(x.id, 800, ar)} 800w, ${uSrc(x.id, 1200, ar)} 1200w" sizes="${sizes}" alt="${esc(x.alt)}" width="1200" height="${Math.round(1200 / ar)}"${eager ? ' fetchpriority="high"' : ' loading="lazy"'} decoding="async">${caption ? `<figcaption>${x.cap ? esc(x.cap) : ""}<span class="small">${credit}</span></figcaption>` : `<figcaption class="uphoto-credit">${credit}</figcaption>`}</figure>`;
+}
+const WASH_PHOTOS = [
+  { id: "photo-1608506375591-b90e1f955e4b", by: "Andre Tan", user: "andredantan19", alt: "Snow foam sprayed over a car during a foam wash", cap: "Snow foam softens the dirt" },
+  { id: "photo-1761312834165-c27d037b3a6b", by: "Willian Cittadin", user: "_willpic", alt: "Two cars covered in shampoo foam at a car wash", cap: "Foam on every panel" },
+  { id: "photo-1762933855598-273a51b47649", by: "Clarence Tioh", user: "clarencetioh", alt: "Dark car covered in foam in a wash bay", cap: "Foam left to work before washing" },
+  { id: "photo-1694678505383-676d78ea3b96", by: "Nik", user: "helloimnik", alt: "Car body being washed by hand with a sponge", cap: "Panels washed by hand" },
+  { id: "photo-1607860108855-64acf2078ed9", by: "Brad Starkey", user: "bradstarkey", alt: "Person hand-washing a black car with buckets beside it", cap: "Hand wash with clean buckets" },
+  { id: "photo-1565689876697-e467b6c54da2", by: "Adrian Dascal", user: "dascal", alt: "Alloy wheel being cleaned with a brush", cap: "Wheels and tyres cleaned" },
+  { id: "photo-1704796141009-5ed5cc8ca5f3", by: "Lorenzo Hamers", user: "lorenzohamers", alt: "Blue car headlight area washed with soapy water", cap: "Lights and edges cleaned" },
+  { id: "photo-1769641156615-5d561513b3fa", by: "Avenir Visuals", user: "avenir_visuals", alt: "SUV being rinsed with a pressure washer", cap: "Pressure rinse" },
+  { id: "photo-1761312834150-4beefff097a7", by: "Willian Cittadin", user: "_willpic", alt: "Black car bonnet covered in soap suds", cap: "Rinsed before drying" },
+  { id: "photo-1732357624591-f2137085659b", by: "Muhammad Saad", user: "wallpaperbysaad", alt: "Steering wheel wiped with a yellow microfibre cloth", cap: "Interior wipe with microfibre" }
+];
+const washGallery = () => `<section class="band band--white" id="photos"><div class="wrap">
+  <div class="section-head"><span class="eyebrow">Photos</span><h2>Car wash photos</h2><p>What a proper foam wash looks like, step by step. These are stock photos from Unsplash, shown to explain the process.</p></div>
+  <div class="wash-gallery">${WASH_PHOTOS.map((x) => uFigure(x, { ar: 4 / 3, sizes: "(max-width: 1000px) 50vw, 20vw" })).join("")}</div>
+</div></section>`;
+
 const LANDING_PAGES = [
   { file: "car-wash-indore.html", nav: "Car wash", short: "car wash", icon: "sparkle", stock: "foam-wash", ids: ["CD-01", "CD-02", "CD-03", "CD-04"], serviceType: "Car wash",
     h1: "Car wash and foam wash in Indore", eyebrow: "Indore · All cars",
     desc: "Car foam wash in Indore with interior vacuum, deep cleaning and polishing options. Open every day from 7 AM to 11:30 PM at AB Road, Choithram Mandi.",
+    heroPhoto: WASH_PHOTOS[0], gallery: washGallery,
+    facts: [[`Foam wash ${qr("CD-01", "hatchback").split(" – ")[0]}`, "Hatchback, from"], ["30–60 minutes", "Exterior foam wash"], ["7 AM – 11:30 PM", "Open every day"]],
     lead: `A proper foam wash lifts Indore's dust off the paint instead of rubbing it in. Bring your car to our AB Road workshop any day between 7 AM and 11:30 PM, or add a wash to your next service.`,
     sections: [
       { h: "Car wash prices", html: `<p>An exterior foam wash costs ${qr("CD-01", "hatchback")} for a hatchback, ${qr("CD-01", "sedan")} for a sedan and ${qr("CD-01", "suv")} for an SUV. Bigger cars cost more because there is more car to clean. Interior cleaning and polishing are priced separately, so you pay only for what your car needs.</p>${priceBlock(["CD-01", "CD-02", "CD-03", "CD-04"])}` },
@@ -464,7 +490,9 @@ const LANDING_PAGES = [
       { q: "How much does a car wash cost at Car Repair Wala?", a: `An exterior foam wash is ${qr("CD-01", "hatchback")} for a hatchback, ${qr("CD-01", "sedan")} for a sedan and ${qr("CD-01", "suv")} for an SUV. Interior cleaning starts at ${qr("CD-02", "hatchback").split(" – ")[0]} for a hatchback.` },
       { q: "How long does a foam wash take?", a: "About 30 minutes to an hour. Deep interior cleaning takes 3 to 5 hours, so leave the car with us or book pickup." },
       { q: "Do I need an appointment for a car wash?", a: "No appointment is needed, but call or WhatsApp before you come so we can tell you the waiting time." },
-      { q: "Is foam wash safe for my car's paint?", a: "Yes. The foam loosens dirt before anyone touches the paint, which is gentler than wiping a dusty car." }
+      { q: "Is foam wash safe for my car's paint?", a: "Yes. The foam loosens dirt before anyone touches the paint, which is gentler than wiping a dusty car." },
+      { q: "Where is your car wash and how late is it open?", a: "At 17, AB Road, Choithram Mandi, Indore 452012. We are open every day from 7 AM to 11:30 PM, so an early-morning or late-evening wash is possible." },
+      { q: "How much is a car wash for an SUV?", a: `An exterior foam wash for an SUV is ${qr("CD-01", "suv")}. Interior cleaning for an SUV is ${qr("CD-02", "suv")}.` }
     ],
     related: [["car-detailing-indore.html", "Car detailing and interior cleaning in Indore"], ["denting-painting-indore.html", "Car denting, painting and scratch removal"], ["car-service-indore.html", "Periodic car service in Indore"]],
     cta: "Book a car wash in Indore" },
@@ -569,8 +597,9 @@ function landingPage(p) {
   <h1>${esc(p.h1)}</h1>
   <p>${esc(p.lead)}</p>
   <div class="hero-ctas"><a class="btn" href="#estimate">${ic("receipt")}Estimate my cost</a><a class="btn btn--wa" data-wa="${esc(p.nav)}" href="https://wa.me/${B.whatsapp}">${ic("wa")}WhatsApp us</a><a class="btn btn--ghost" href="tel:${B.phoneE164}" data-tel>${ic("phone")}Call ${esc(B.phoneDisplay)}</a></div>
+  ${p.facts ? `<ul class="hero-facts">${p.facts.map(([b, t]) => `<li><b>${esc(b)}</b><span>${esc(t)}</span></li>`).join("")}</ul>` : ""}
   </div>
-  ${photo(p.stock, { cls: "page-hero-photo", eager: true, sizes: "(max-width: 900px) 100vw, 40vw" })}
+  ${p.heroPhoto ? uFigure(p.heroPhoto, { cls: "page-hero-photo", eager: true, caption: false }) : photo(p.stock, { cls: "page-hero-photo", eager: true, sizes: "(max-width: 900px) 100vw, 40vw" })}
 </div></section>
 <section class="band band--white"><div class="wrap two-col">
   <div class="prose">
@@ -582,6 +611,7 @@ function landingPage(p) {
     ${quickBook(p.ids[0], "Book " + p.short)}
   </aside>
 </div></section>
+${p.gallery ? p.gallery() : ""}
 <section class="band" id="estimate"><div class="wrap">
   <div class="section-head"><span class="eyebrow">Cost calculator</span><h2>Price your ${esc(p.short)}</h2><p>Set your car and parts grade to see labour, parts and time.</p></div>
   <div class="jobcard" data-estimator data-preset="${p.ids[0]}" style="max-width:760px"><noscript><p style="padding:20px">The cost estimator needs JavaScript. Message us on WhatsApp for a quote.</p></noscript></div>
@@ -643,7 +673,7 @@ function lockoutPage(p) {
   <h1>${esc(p.h1)}</h1>
   <p>${esc(p.lead)}</p>
   <div class="hero-ctas">${callBtn()}${waBtn("WhatsApp your location")}</div>
-  <ul class="lockout-facts"><li><b>From ${esc(LOCKOUT_FROM)}</b><span>Charge confirmed on the call</span></li><li><b>We come to you</b><span>Anywhere in ${esc(B.city)}</span></li><li><b>7 AM – 11:30 PM</b><span>Every day</span></li></ul>
+  <ul class="hero-facts"><li><b>From ${esc(LOCKOUT_FROM)}</b><span>Charge confirmed on the call</span></li><li><b>We come to you</b><span>Anywhere in ${esc(B.city)}</span></li><li><b>7 AM – 11:30 PM</b><span>Every day</span></li></ul>
   </div>
   ${lockoutArt}
 </div></section>

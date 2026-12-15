@@ -1153,11 +1153,22 @@ legend.sr-only { position: absolute; }
 .service-promises a { display: inline-flex; align-items: center; min-height: 40px; }
 
 /* Car lockout page */
-.lockout-facts { list-style: none; padding: 0; margin: 22px 0 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
-.lockout-facts li { display: grid; gap: 2px; padding: 12px 14px; border: 1px solid var(--steel); border-radius: var(--r-sm); }
-.lockout-facts b { font-size: 1.05rem; color: #fff; }
-.lockout-facts span { font-size: .85rem; opacity: .8; }
-@media (max-width: 520px) { .lockout-facts { grid-template-columns: minmax(0, 1fr); } }
+.hero-facts { list-style: none; padding: 0; margin: 22px 0 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.hero-facts li { display: grid; gap: 2px; padding: 12px 14px; border: 1px solid var(--steel); border-radius: var(--r-sm); }
+.hero-facts b { font-size: 1.05rem; color: #fff; }
+.hero-facts span { font-size: .85rem; opacity: .8; }
+@media (max-width: 520px) { .hero-facts { grid-template-columns: minmax(0, 1fr); } }
 .lockout-art svg { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; border-radius: var(--r); border: 1px solid var(--steel); }
 @media (max-width: 900px) { .lockout-art svg { aspect-ratio: 16 / 10; } }
 .lockout-card { border-top: 4px solid var(--signal); }
+
+/* Stock photos (Unsplash) and car wash gallery */
+.uphoto { margin: 0; }
+.uphoto img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--r-sm); background: #2b3036; }
+.uphoto figcaption { font-size: .82rem; color: var(--ink-2); margin-top: 6px; line-height: 1.35; }
+.uphoto figcaption .small { display: block; opacity: .75; font-size: .74rem; }
+.page-hero-photo.uphoto img { border-radius: var(--r); border: 1px solid var(--steel); }
+.uphoto-credit { font-size: .72rem !important; color: #c9ced4 !important; opacity: .8; text-align: right; }
+.uphoto-credit a { color: inherit; }
+.wash-gallery { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 16px; }
+@media (max-width: 1000px) { .wash-gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; } }
