@@ -24,7 +24,7 @@ const B = C.business;
 const backendContext = { window: {} };
 runInNewContext(readFileSync(join(ROOT, "assets/js/backend-config.js"), "utf8"), backendContext, { timeout: 1000 });
 const ONLINE_BOOKING = Boolean(B.bookingEndpoint || backendContext.window.GW_BACKEND?.bookingEnabled);
-const VERSION = "2.9.2";
+const VERSION = "2.9.3";
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const svc = Object.fromEntries(C.services.map((s) => [s.id, s]));
 const candidateUrl = process.env.SITE_URL || B.siteUrl;
@@ -448,8 +448,29 @@ const brandModels = (id) => {
   return { now: now.map((m) => m[0]), old: ms.filter((m) => (m[2] || "").includes("o")).map((m) => m[0]),
     byCat: Object.fromEntries(["hatchback", "sedan", "suv"].map((c) => [c, now.filter((m) => m[1] === c).map((m) => m[0])])) };
 };
+/* Car wash steps: AI-generated illustrations of the wash process at the Car Repair Wala wash bay (same car in every step). */
+const WASH_STEPS = [
+  ["01-pre-rinse", "Pre-rinse", "Loose dust and mud are rinsed off first.", "worker pre-rinsing a silver Maruti Baleno with a water hose in the Car Repair Wala wash bay"],
+  ["02-snow-foam", "Snow foam", "Thick foam covers the car and softens the dirt.", "worker spraying thick snow foam over a silver Maruti Baleno with a foam lance"],
+  ["03-hand-wash", "Hand wash", "Panels are washed by hand with a soft mitt.", "worker washing the side door of a silver Maruti Baleno with a blue microfiber wash mitt"],
+  ["04-wheels-tyres", "Wheels and tyres", "Alloys and tyres are scrubbed with a wheel brush.", "worker scrubbing the alloy wheel and tyre of a silver Maruti Baleno with a brush"],
+  ["05-pressure-rinse", "Pressure rinse", "All foam and dirt are rinsed away.", "worker rinsing foam off a silver Maruti Baleno with a pressure washer"],
+  ["06-drying", "Drying", "The car is dried with clean microfiber cloths.", "worker drying the bonnet of a silver Maruti Baleno with a microfiber cloth"],
+  ["07-interior-vacuum", "Interior vacuum", "Seats, floor and mats are vacuumed.", "worker vacuuming the inside of a silver Maruti Baleno with the driver door open"],
+  ["08-dashboard-wipe", "Dashboard wipe", "Dashboard, steering and console are wiped clean.", "worker wiping the dashboard and steering wheel of a Maruti Baleno with a yellow microfiber cloth"],
+  ["09-tyre-shine", "Tyre shine", "Tyres get a dark, clean finish.", "worker applying tyre shine to the front tyre of a clean silver Maruti Baleno"],
+  ["10-ready-handover", "Ready to drive", "Your clean car and key are handed back to you.", "worker handing the key of a clean silver Maruti Baleno to a smiling customer"]
+].map(([id, title, text, alt]) => ({ id, title, text, alt: "AI-generated illustration: " + alt }));
+const washImg = (x, { sizes, eager = false }) => `<img src="assets/img/wash/car-wash-step-${x.id}-960.webp" srcset="assets/img/wash/car-wash-step-${x.id}-480.webp 480w, assets/img/wash/car-wash-step-${x.id}-960.webp 960w" sizes="${sizes}" alt="${esc(x.alt)}" width="960" height="720"${eager ? ' fetchpriority="high"' : ' loading="lazy"'} decoding="async">`;
+const washHero = () => `<figure class="photo page-hero-photo">${washImg(WASH_STEPS[1], { sizes: "(max-width: 900px) 100vw, 40vw", eager: true })}</figure>`;
+const washSteps = () => `<section class="band band--white" id="wash-steps"><div class="wrap">
+  <div class="section-head"><span class="eyebrow">Step by step</span><h2>How we wash your car</h2><p>Every foam wash follows the same steps, outside first and then the inside.</p></div>
+  <ol class="wash-steps">${WASH_STEPS.map((x, i) => `<li><figure class="photo">${washImg(x, { sizes: "(max-width: 600px) 100vw, (max-width: 1000px) 50vw, 20vw" })}<figcaption><b><span class="wash-step-no">${i + 1}</span>${esc(x.title)}</b><span>${esc(x.text)}</span></figcaption></figure></li>`).join("")}</ol>
+  <p class="wash-steps-note">These pictures are AI-generated illustrations of our wash process.</p>
+</div></section>`;
+
 const LANDING_PAGES = [
-  { file: "car-wash-indore.html", nav: "Car wash", short: "car wash", icon: "sparkle", stock: "foam-wash", ids: ["CD-01", "CD-02", "CD-03", "CD-04"], serviceType: "Car wash",
+  { file: "car-wash-indore.html", nav: "Car wash", short: "car wash", icon: "sparkle", stock: "foam-wash", ids: ["CD-01", "CD-02", "CD-03", "CD-04"], serviceType: "Car wash", hero: washHero, extra: washSteps,
     h1: "Car wash and foam wash in Indore", eyebrow: "Indore · All cars",
     desc: "Car foam wash in Indore with interior vacuum, deep cleaning and polishing options. Open every day from 7 AM to 11:30 PM at AB Road, Choithram Mandi.",
     lead: `A proper foam wash lifts Indore's dust off the paint instead of rubbing it in. Bring your car to our AB Road workshop any day between 7 AM and 11:30 PM, or add a wash to your next service.`,
@@ -570,7 +591,7 @@ function landingPage(p) {
   <p>${esc(p.lead)}</p>
   <div class="hero-ctas"><a class="btn" href="#estimate">${ic("receipt")}Estimate my cost</a><a class="btn btn--wa" data-wa="${esc(p.nav)}" href="https://wa.me/${B.whatsapp}">${ic("wa")}WhatsApp us</a><a class="btn btn--ghost" href="tel:${B.phoneE164}" data-tel>${ic("phone")}Call ${esc(B.phoneDisplay)}</a></div>
   </div>
-  ${photo(p.stock, { cls: "page-hero-photo", eager: true, sizes: "(max-width: 900px) 100vw, 40vw" })}
+  ${p.hero ? p.hero() : photo(p.stock, { cls: "page-hero-photo", eager: true, sizes: "(max-width: 900px) 100vw, 40vw" })}
 </div></section>
 <section class="band band--white"><div class="wrap two-col">
   <div class="prose">
@@ -582,6 +603,7 @@ function landingPage(p) {
     ${quickBook(p.ids[0], "Book " + p.short)}
   </aside>
 </div></section>
+${p.extra ? p.extra() : ""}
 <section class="band" id="estimate"><div class="wrap">
   <div class="section-head"><span class="eyebrow">Cost calculator</span><h2>Price your ${esc(p.short)}</h2><p>Set your car and parts grade to see labour, parts and time.</p></div>
   <div class="jobcard" data-estimator data-preset="${p.ids[0]}" style="max-width:760px"><noscript><p style="padding:20px">The cost estimator needs JavaScript. Message us on WhatsApp for a quote.</p></noscript></div>
