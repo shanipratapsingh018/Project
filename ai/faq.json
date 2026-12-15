@@ -1,7 +1,7 @@
 {
   "name": "Car Repair Wala",
   "url": "https://carrepairwala.co.in/",
-  "dateModified": "2026-12-05",
+  "dateModified": "2026-12-15",
   "faqs": [
     {
       "question": "Is the price shown by the calculator final?",
@@ -214,6 +214,26 @@
     {
       "question": "Can you collect my Hyundai from home?",
       "answer": "Yes. Pickup and drop is free in our 16 confirmed Indore PIN codes, subject to booking confirmation."
+    },
+    {
+      "question": "How much does car door unlocking cost?",
+      "answer": "It starts from ₹1,000 for a small car. The final charge depends on your car, and we confirm it on the call before the team leaves."
+    },
+    {
+      "question": "How long will it take to reach me?",
+      "answer": "It depends on where you are in Indore and the traffic. We tell you the expected arrival time on the call."
+    },
+    {
+      "question": "My car key is lost, not locked inside. Can you help?",
+      "answer": "We open doors when the key is inside the car. We don't make new or duplicate keys. For a lost key, contact your car brand's authorised dealer for a replacement key."
+    },
+    {
+      "question": "Do you open cars at night?",
+      "answer": "We work every day from 7 AM to 11:30 PM. Outside these hours we can't send the team."
+    },
+    {
+      "question": "Which areas do you cover?",
+      "answer": "Anywhere in Indore. Share your exact location or a live location on WhatsApp so the team can find you quickly."
     }
   ]
 }
