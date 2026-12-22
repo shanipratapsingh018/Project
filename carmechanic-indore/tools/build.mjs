@@ -24,7 +24,7 @@ const B = C.business;
 const backendContext = { window: {} };
 runInNewContext(readFileSync(join(ROOT, "assets/js/backend-config.js"), "utf8"), backendContext, { timeout: 1000 });
 const ONLINE_BOOKING = Boolean(B.bookingEndpoint || backendContext.window.GW_BACKEND?.bookingEnabled);
-const VERSION = "2.9.4";
+const VERSION = "2.9.5";
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const svc = Object.fromEntries(C.services.map((s) => [s.id, s]));
 const candidateUrl = process.env.SITE_URL || B.siteUrl;
@@ -310,10 +310,11 @@ const SERVICE_PAGES = [
   { file: "denting-painting-indore.html", stock: "panel-sanding", photos: ["dent-repair", "bumper-scratch-repair", "alloy-wheel-repair"], nav: "Denting & painting", ids: ["BD-01", "BD-02", "BD-03", "BD-04", "BD-05", "BD-06", "BD-07", "BD-08"], icon: "paint",
     title: "Car Denting & Painting in Indore", h1: "Car denting, painting and scratch removal",
     desc: "Car dent repair, scratch removal and panel painting in Indore, priced per panel, plus accident repair and windshield replacement quotes.",
-    lead: "From parking scrapes to accident damage, we remove dents and colour-match paint panel by panel. Accident repairs are quoted after a damage assessment.",
-    body: ["Denting and painting is estimated per panel, such as a door, bumper or fender. Use the estimator to set the number of panels.", "For bigger damage we inspect first and give you a written estimate. If you claim insurance, approval depends on your insurer."],
-    symptoms: ["Dents or scratches on panels", "Faded or peeling paint", "Bumper damage after a minor collision", "Cracked windshield"],
-    faqs: [{ q: "How long does denting and painting take?", a: "Usually 1 to 2 working days per panel group, depending on drying time and damage. We confirm when you book." }, { q: "Can you help with an insurance claim?", a: "Ask us on WhatsApp before booking. We can share an inspection-based repair estimate; claim approval and payout are decided by your insurer." }, { q: "Is paint colour-matched?", a: "Yes, paint is matched to your car's colour code. Older faded paint may need blending into neighbouring panels." }] },
+    lead: "From parking scrapes to accident damage, we remove dents and colour-match paint panel by panel. You can see a price range per panel before you book.",
+    body: ["Denting and painting is estimated per panel, such as a door, bumper or fender. Use the estimator to set the number of panels.", "These prices suit cosmetic damage: parking dents, scratches, faded paint and scuffed bumpers."],
+    pointer: ["Was the car in a collision? Start with", "accident-repair-indore.html", "accident repair in Indore"],
+    symptoms: ["Dents or scratches on panels", "Faded or peeling paint", "Scuffed or scratched bumper", "Cracked windshield"],
+    faqs: [{ q: "How long does denting and painting take?", a: "Usually 1 to 2 working days per panel group, depending on drying time and damage. We confirm when you book." }, { q: "Can a scratch be removed without repainting?", a: "Light scratches can often be polished out or touched up. Deeper ones need the panel repainted. We check the scratch and quote before starting." }, { q: "Is paint colour-matched?", a: "Yes, paint is matched to your car's colour code. Older faded paint may need blending into neighbouring panels." }] },
   { file: "car-detailing-indore.html", stock: "polishing", stockMore: ["foam-wash", "dashboard-cleaning"], photos: ["headlight-restoration", "engine-cleaning-service"], nav: "Car detailing", ids: ["CD-03", "CD-01", "CD-02", "CD-04", "CD-05", "OT-04"], icon: "sparkle",
     title: "Car Detailing & Interior Cleaning — Indore", h1: "Car detailing and interior cleaning",
     desc: "Car interior deep cleaning, rubbing and polishing in Indore, plus pre-purchase used car inspection.",
@@ -323,13 +324,18 @@ const SERVICE_PAGES = [
     faqs: [{ q: "How long does interior detailing take?", a: "Between 1 and 5 hours depending on the package and how much cleaning the car needs." }, { q: "Do you do ceramic coating?", a: "Not as part of these packages. Ask on WhatsApp if you need it." }, { q: "What does the pre-purchase inspection cover?", a: "Engine, transmission, body and paint, underbody, electricals, OBD scan and a road test, with a written report." }] }
 ];
 if (C.pages && C.pages.accidentRepair) SERVICE_PAGES.push(
-  { file: "accident-repair-indore.html", stock: "accident-damage", photos: ["bumper-scratch-repair", "dent-repair", "taillight-repair"], nav: "Accident repair", ids: ["BD-09", "BD-01", "BD-02", "BD-05", "BD-07", "OT-03"], icon: "shield",
+  { file: "accident-repair-indore.html", stock: "accident-damage", photos: ["taillight-repair", "bumper-scratch-repair"], nav: "Accident repair", ids: ["BD-09", "BD-01", "BD-02", "BD-05", "BD-07", "OT-03"], tableIds: ["BD-09", "BD-03", "BD-07", "BD-08", "EL-04", "SU-04", "OT-03"], icon: "shield",
     title: "Car Accident Repair in Indore", h1: "Accident repair in Indore",
     desc: "Car accident damage repair in Indore: inspection, written estimate, bodywork, painting and glass replacement for all car brands.",
     lead: "After an accident, start with an inspection. We assess the damage, give you a written estimate and repair only what you approve.",
-    body: ["Accident repairs can't be priced reliably online, so the estimator marks them as inspection required. Denting, painting and glass work can still be estimated per job.", "If you plan to claim insurance, tell us when you book. Claim approval and payout are decided by your insurer."],
+    body: ["Collision damage often goes deeper than the dent you can see, so we don't give a final price from a photo or online. The calculator marks accident repair as inspection required.", "Planning an insurance claim? Tell your insurer before repairs start, and mention it when you book with us."],
+    sections: [
+      { h: "Before you bring the car in", items: ["Once everyone is safe, take clear photos of all four sides and close-ups of the damage.", "Look for fluid under the car, a tyre rubbing the body or a new warning light.", "Send the photos, car model and your location on WhatsApp. They help us prepare; the quote comes after the inspection."] },
+      { h: "What we check after a collision", items: ["Body panels, bumper mounts, and door and bonnet gaps", "Headlights, taillights, windscreen and door glass", "Wheels, suspension and steering, if the car pulls to one side", "Radiator area and underbody, for leaks", "Dashboard warning lights"] }],
+    pointer: ["Only a parking dent or scratch? See", "denting-painting-indore.html", "per-panel denting and painting prices"],
+    steps: [["Tell us what happened", "Call or WhatsApp with photos and say whether the car can be driven."], ["Damage inspection", "We check the visible damage and the parts behind it."], ["Written estimate", "You see which parts we would repair, which we would replace, and the cost."], ["Repair after your OK", "Work starts only on the items you approve."]],
     symptoms: ["Crumpled panels or bumper after a collision", "Doors or bonnet not closing properly", "Cracked windscreen or broken lights", "Car pulls to one side after an impact"],
-    faqs: [{ q: "Can I drive my car to you after an accident?", a: "Only if it is safe: no fluid leaks, warning lights or steering problems. If unsure, call us before moving the car." }, { q: "How long does accident repair take?", a: "It depends on the damage and parts availability. We give you a time estimate with the quotation after inspection." }, { q: "Do you replace parts or repair them?", a: "Where a panel can be repaired safely we repair it; otherwise we quote a replacement. You approve each item." }] });
+    faqs: [{ q: "Can I drive my car to you after an accident?", a: "Only if it is safe: no fluid leaks, warning lights or steering problems. If unsure, call us before moving the car." }, { q: "My car can't be driven. Can you tow it?", a: "Towing within Indore is on our service list, priced on request. Call us with your location and we confirm availability and the charge first." }, { q: "Can you help with an insurance claim?", a: "We can share an inspection-based repair estimate. Claim approval and payout are decided by your insurer." }, { q: "How long does accident repair take?", a: "It depends on the damage and parts availability. We give you a time estimate with the quotation after inspection." }, { q: "Do you replace parts or repair them?", a: "Where a panel can be repaired safely we repair it; otherwise we quote a replacement. You approve each item." }] });
 // Emergency/breakdown page intentionally not generated: only add it once the workshop confirms it offers emergency repair.
 
 const galItem = (id) => GALLERY.items.find((g) => g.id === id);
@@ -396,25 +402,23 @@ function servicePage(p) {
 </div></section>
 <section class="band band--white"><div class="wrap two-col">
   <div class="prose">
-    ${p.body.map((t) => `<p>${esc(t)}</p>`).join("")}
+    ${p.body.map((t) => `<p>${esc(t)}</p>`).join("")}${p.pointer ? `<p><span>${esc(p.pointer[0])}</span> <a href="${p.pointer[1]}">${esc(p.pointer[2])}</a>.</p>` : ""}
     ${p.stockMore ? `<div class="photo-row">${p.stockMore.map((id) => photo(id, { sizes: "(max-width: 900px) 50vw, 30vw" })).join("")}</div>` : ""}
     ${photos.length ? `<figure class="page-photo">${baStatic(photos[0], true)}<figcaption>${esc(photos[0].category)}. <a href="gallery.html#ba-${photos[0].id}">See the gallery</a>.</figcaption></figure>` : ""}
     <h2>Typical problems &amp; symptoms</h2>
     <ul>${p.symptoms.map((t) => `<li>${esc(t)}</li>`).join("")}</ul>
-    <h2>What's included in ${esc(lc(svc[p.ids[0]].name))}</h2>
-    <ul>${includes.map((t) => `<li>${esc(t)}</li>`).join("")}</ul>
+    ${p.sections ? p.sections.map((x) => `<h2>${esc(x.h)}</h2>
+    <ul>${x.items.map((t) => `<li>${esc(t)}</li>`).join("")}</ul>`).join("\n    ") : `<h2>What's included in ${esc(lc(svc[p.ids[0]].name))}</h2>
+    <ul>${includes.map((t) => `<li>${esc(t)}</li>`).join("")}</ul>`}
     <h2>Price list</h2>
-    <div data-rate-table="${p.ids.join(",")}">${PT.rateTable(C, PR, p.ids)}${PT.footnote(C)}</div>
+    <div data-rate-table="${(p.tableIds || p.ids).join(",")}">${PT.rateTable(C, PR, p.tableIds || p.ids)}${PT.footnote(C)}</div>
     <p><a href="services.html#${svc[p.ids[0]].group.toLowerCase().replace(/[^a-z0-9]+/g, "-")}">See the full price list</a></p>
     ${photos.length > 1 ? `<h2>More service photos</h2>${photos.slice(1).map((ph) => `<figure class="page-photo">${baStatic(ph)}<figcaption>${esc(ph.category)}</figcaption></figure>`).join("")}` : ""}
     <h2>How it works</h2>
     <ol class="steps steps--service">
-      <li><h3>Get an estimate</h3><p>Choose your car and service to see a price range.</p></li>
-      <li><h3>Book a slot</h3><p>Send the details on WhatsApp or the booking form.</p></li>
-      <li><h3>Inspection &amp; quote</h3><p>We inspect the car and share a final quotation.</p></li>
-      <li><h3>Approve &amp; collect</h3><p>Work starts after your OK. You get an itemised bill.</p></li>
+      ${(p.steps || [["Get an estimate", "Choose your car and service to see a price range."], ["Book a slot", "Send the details on WhatsApp or the booking form."], ["Inspection & quote", "We inspect the car and share a final quotation."], ["Approve & collect", "Work starts after your OK. You get an itemised bill."]]).map(([h, t]) => `<li><h3>${esc(h)}</h3><p>${esc(t)}</p></li>`).join("\n      ")}
     </ol>
-    ${related.length ? `<h2>Related services in ${esc(B.city)}</h2><ul data-related-services>${related.map(page=>`<li><a href="${page.file}">${esc(page.nav)} in ${esc(B.city)}</a></li>`).join('')}</ul>` : ''}
+    ${related.length ? `<h2>Related services in ${esc(B.city)}</h2><ul data-related-services>${related.map(page=>`<li><a href="${page.file}">${esc(page.nav)} in ${esc(B.city)}</a></li>`).join('')}</ul>` : ''}${p.file === "car-service-indore.html" ? brandGuides() : ""}
   </div>
   <aside style="display:grid;gap:18px;align-content:start" aria-label="Book ${esc(lc(p.nav))}">
     ${quickBook(p.ids[0], "Book " + lc(p.nav))}
@@ -779,6 +783,12 @@ function workshopSlider() {
   </section>`;
 }
 
+// Main-content links to the brand pages (they were linked from the footer only).
+const BRAND_PAGES = [["maruti-car-service-indore.html", "Maruti Suzuki car service in Indore"], ["hyundai-car-service-indore.html", "Hyundai car service in Indore"]];
+function brandGuides() {
+  return `<p class="brand-guides" data-brand-guides><span>Brand guides:</span> ${BRAND_PAGES.map(([f, label]) => `<a href="${f}">${esc(label)}</a>`).join(" · ")}</p>`;
+}
+
 function homepage() {
   const pk = C.packages.map((k) => {
     const s = svc[k.services[0]];
@@ -853,7 +863,7 @@ function homepage() {
 </div></section>
 
 <section class="band" id="services"><div class="wrap">
-  <div class="section-head"><span class="eyebrow">Services</span><h2>Everything your car needs</h2><p>See all ${C.services.length} services in the <a href="services.html">services list</a>.</p></div>
+  <div class="section-head"><span class="eyebrow">Services</span><h2>Everything your car needs</h2><p>See all ${C.services.length} services in the <a href="services.html">services list</a>.</p>${brandGuides()}</div>
   <div class="cards">${svcCards}</div>
 </div></section>
 
@@ -909,8 +919,8 @@ function servicesHub() {
 <div data-service-explorer>
 <section class="services-hero"><div class="wrap services-hero-layout">
   <div class="services-hero-copy"><p class="crumbs"><a href="index.html">Home</a> / Services &amp; prices</p>
-    <span class="eyebrow">Car Repair Wala service menu · Indore</span>
-    <h1>Good care.<br><span>Clear prices.</span></h1>
+    <span class="eyebrow">Good care. Clear prices.</span>
+    <h1>Car service &amp; repair <span>prices in Indore</span></h1>
     <p>From an oil change to a fresh coat of paint. Find the right care for your car, see the estimate, and approve the quote before we pick up a spanner.</p>
     <div class="hero-ctas"><a class="btn" href="#service-menu">Explore services ${ic("arrow")}</a><a class="services-hero-link" href="estimate.html">Build my estimate ${ic("receipt")}</a></div>
     <div class="service-promises"><span>${ic("check")}Itemised quotes</span><span>${ic("shield")}Your approval first</span><a href="pickup-drop.html">${ic("truck")}Pickup area check</a></div>
@@ -922,7 +932,7 @@ function servicesHub() {
     <div class="ticket-bottom">YOUR CAR. OUR CARE. <span>·</span> CAR REPAIR WALA</div>
   </aside>
 </div></section>
-<section class="care-section"><div class="wrap"><div class="service-section-heading"><div><span class="eyebrow">Start with the essentials</span><h2>Make maintenance<br>a good habit.</h2></div><p>Three levels of everyday care. Choose your car category below to compare estimates for these packages and every service.</p></div><div class="care-packages">${bundles}</div><p class="package-price-note">Indicative ranges for petrol cars with standard parts. Taxes as per final bill. Final quote after inspection.</p></div></section>
+<section class="care-section"><div class="wrap"><div class="service-section-heading"><div><span class="eyebrow">Start with the essentials</span><h2>Make maintenance<br>a good habit.</h2></div><p>Three levels of everyday care. Choose your car category below to compare estimates for these packages and every service.</p></div><div class="care-packages">${bundles}</div><p class="package-price-note">Indicative ranges for petrol cars with standard parts. Taxes as per final bill. Final quote after inspection.</p>${brandGuides()}</div></section>
 <section class="service-menu-section" id="service-menu"><div class="wrap">
   <div class="service-section-heading"><div><span class="eyebrow">The Car Repair Wala service menu</span><h2>What does your car need?</h2></div><a class="service-inline-link" href="estimate.html">Not sure? Build an estimate ${ic("arrow")}</a></div>
   <div class="service-explorer-tools" data-explorer-tools hidden>

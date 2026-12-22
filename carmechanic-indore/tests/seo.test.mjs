@@ -83,3 +83,10 @@ test('AI discovery files, owner, page dates and RSS are generated from config',a
   assert(meta(html,'og:title').startsWith(B.name+' | ')||/^(About|Contact) Car Repair Wala \|/.test(meta(html,'og:title')),file+' og:title leads with brand');assert.equal(meta(html,'og:title').split(B.name).length,2,file+' brand once');
  }
 });
+test('Brand pages are linked from main content and the services heading names the service and city',async()=>{
+ for(const file of ['index.html','services.html','car-service-indore.html']){
+  const main=(await readFile(new URL(file,root),'utf8')).match(/<main.*?<\/main>/s)[0];
+  for(const target of ['maruti-car-service-indore.html','hyundai-car-service-indore.html'])assert(main.includes('href="'+target+'"'),file+' '+target);
+ }
+ const h1=(await readFile(new URL('services.html',root),'utf8')).match(/<h1>(.*?)<\/h1>/s)[1].replace(/<[^>]+>/g,'');assert.equal(decode(h1),'Car service & repair prices in Indore');
+});

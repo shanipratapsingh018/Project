@@ -1,3 +1,11 @@
+# v2.9.5 — SEO: services heading, brand links, accident and denting pages
+
+- **Services page:** the main heading is now "Car service & repair prices in Indore"; "Good care. Clear prices." moved to the small line above it.
+- **Maruti and Hyundai pages:** linked from the main content of the homepage, the services page and the car service page (they were linked from the footer only).
+- **Accident repair page:** own sections (before you bring the car in, what we check after a collision), own steps, and FAQs on towing and insurance. Its price table lists bumper repair, glass, headlight, wheel alignment and towing; dent and paint rates stay on the denting page. No rate changed.
+- **Denting page:** covers cosmetic damage and points collision cases to the accident page; new scratch FAQ. The insurance FAQ moved to the accident page.
+- Hindi text added for all new wording.
+
 # v2.9.4 — Fixes from the 22 Dec 2026 audit (bugs 1, 3, 4, 5)
 
 - **Pickup checker:** general words ("Indore", "Nagar", "Road", "Colony") and names followed by another place ("Vijay Nagar Bhopal") no longer confirm free pickup; they ask for the PIN. Mhow Naka and Sanwer Road are treated as Indore areas, not as Mhow or Sanwer town. "Vijay Nagar, Indore", the start of a unique name ("Khatiwala") and a PIN inside the text still work. PIN lists are unchanged.
