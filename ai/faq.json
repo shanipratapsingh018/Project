@@ -104,8 +104,8 @@
       "answer": "Usually 1 to 2 working days per panel group, depending on drying time and damage. We confirm when you book."
     },
     {
-      "question": "Can you help with an insurance claim?",
-      "answer": "Ask us on WhatsApp before booking. We can share an inspection-based repair estimate; claim approval and payout are decided by your insurer."
+      "question": "Can a scratch be removed without repainting?",
+      "answer": "Light scratches can often be polished out or touched up. Deeper ones need the panel repainted. We check the scratch and quote before starting."
     },
     {
       "question": "Is paint colour-matched?",
@@ -126,6 +126,14 @@
     {
       "question": "Can I drive my car to you after an accident?",
       "answer": "Only if it is safe: no fluid leaks, warning lights or steering problems. If unsure, call us before moving the car."
+    },
+    {
+      "question": "My car can't be driven. Can you tow it?",
+      "answer": "Towing within Indore is on our service list, priced on request. Call us with your location and we confirm availability and the charge first."
+    },
+    {
+      "question": "Can you help with an insurance claim?",
+      "answer": "We can share an inspection-based repair estimate. Claim approval and payout are decided by your insurer."
     },
     {
       "question": "How long does accident repair take?",
