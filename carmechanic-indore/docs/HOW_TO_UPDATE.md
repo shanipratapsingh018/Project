@@ -14,8 +14,8 @@ Then run `npm test` and `npm run build`. The rate-card test compares the site wi
 `rate-card.js` directly, export the same numbers into the CSV too (or the test will tell you which figures differ).
 
 PIN codes, photos and reviews live in their own data files in `public/assets/js/`. Edit, save, upload the file.
-No rebuild is needed, except the homepage/pickup text that quotes the number of covered PINs
-(run `npm run build` to refresh that count).
+Run `npm run build` after changing gallery photos (the cards are part of the pages) or the number of covered PINs
+(quoted in the homepage/pickup text). Reviews need no rebuild.
 
 ## 1. Pickup & drop PIN codes — `service-areas.js`
 - **Add a covered PIN:** add it to `coveredPins` (6 digits, in quotes). Remove it from `pendingPins` if it is there.

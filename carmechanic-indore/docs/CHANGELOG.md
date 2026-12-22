@@ -1,3 +1,11 @@
+# v2.9.4 — Fixes from the 22 Dec 2026 audit (bugs 1, 3, 4, 5)
+
+- **Pickup checker:** general words ("Indore", "Nagar", "Road", "Colony") and names followed by another place ("Vijay Nagar Bhopal") no longer confirm free pickup; they ask for the PIN. Mhow Naka and Sanwer Road are treated as Indore areas, not as Mhow or Sanwer town. "Vijay Nagar, Indore", the start of a unique name ("Khatiwala") and a PIN inside the text still work. PIN lists are unchanged.
+- **Booking:** choosing today's date through "Pick a date" now follows the same rules as the Today button: passed time slots are off, and after the last slot another day must be chosen.
+- **Hindi:** the quick WhatsApp form, the homepage, the services page and the gallery cards are translated. Brand names and the address stay in English.
+- **Gallery:** cards and filter buttons are built into the page (they were added by script), so the page no longer jumps while loading. Run `npm run build` after editing `gallery.js`.
+- New browser tests: `tests/audit_22dec_fixes_test.py`; new area-checker unit tests.
+
 # v2.9.3 — Car wash step-by-step pictures
 
 - Car wash page now shows 10 pictures of the wash, in order and with the same car in every step: pre-rinse, snow foam, hand wash, wheels and tyres, pressure rinse, drying, interior vacuum, dashboard wipe, tyre shine, ready to drive.

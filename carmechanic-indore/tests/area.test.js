@@ -73,6 +73,34 @@ test("The garage's own area (Choithram Mandi) is covered on 452012", () => {
   assert.equal(st("Xyzabc nagar"), "unknown-locality");
 });
 
+test("Generic words and names of other places never confirm pickup", () => {
+  ["Indore", "indore mp", "Nagar", "Road", "Colony", "Square", "Mandi", "Catholic Colony", "Rajendra Nagar Mumbai", "Vijay Nagar Bhopal", "Industrial", "Indor", "Mhow Road", "Mhownaka Bhopal"].forEach((q) => {
+    const r = checkArea(A, q);
+    assert.equal(r.status, "unknown-locality", q); assert.equal(r.pin, undefined, q); assert.equal(pickupState(r), "unknown", q);
+  });
+});
+
+test("Mhow Naka and Sanwer Road are Indore areas, not Mhow or Sanwer town", () => {
+  ["Mhow Naka", "Sanwer Road", "sanwer road indore", "Juni Indore"].forEach((q) => assert.equal(st(q), "city", q));
+  assert.equal(st("Sanwer"), "not-listed");
+  assert.equal(checkArea(A, "Sanwer Link Road").pin, "452010");
+});
+
+test("City suffix, the start of a unique name and a PIN inside the text still work", () => {
+  assert.equal(checkArea(A, "Vijay Nagar, Indore").pin, "452010");
+  assert.equal(checkArea(A, "Vijay Nagar Indore MP").pin, "452010");
+  assert.equal(checkArea(A, "Khatiwala").pin, "452014");
+  assert.equal(checkArea(A, "Tillor").pin, "452020");
+  assert.equal(checkArea(A, "CAT").pin, "452013");
+  assert.equal(checkArea(A, "Rajendra Nagar 452012").pin, "452012");
+  assert.equal(st("Rajendra Nagar Mumbai 400001"), "not-listed");
+});
+
+test("Every listed locality and Indore area resolves to itself", () => {
+  A.localities.forEach(([n, pin]) => assert.equal(checkArea(A, n).pin, pin, n));
+  A.cityLocalities.forEach((n) => assert.equal(checkArea(A, n).locality, n, n));
+});
+
 test("Config sanity: every covered PIN is 6 digits, no duplicates, no overlap with pending", () => {
   assert(A.coveredPins.every((p) => /^[1-9]\d{5}$/.test(p)));
   assert.equal(new Set(A.coveredPins).size, A.coveredPins.length);

@@ -25,6 +25,8 @@
   }
   let language = "en", queued = false, requested = "en";
   const normalize = s => s.replace(/\s+/g, " ").trim();
+  const UNITS = { job: "काम", set: "सेट", visit: "विज़िट", panel: "पैनल", pair: "जोड़ी", tyre: "टायर", side: "साइड", service: "सर्विस", axle: "एक्सल", scan: "स्कैन", mount: "माउंट", test: "टेस्ट", "call-out": "कॉल-आउट", battery: "बैटरी", bumper: "बंपर", roof: "रूफ़", car: "कार", chip: "चिप", glass: "शीशा", wash: "वॉश", tow: "टो", booking: "बुकिंग", hour: "घंटा" };
+  const MONTHS = { Jan: "जनवरी", Feb: "फ़रवरी", Mar: "मार्च", Apr: "अप्रैल", May: "मई", Jun: "जून", Jul: "जुलाई", Aug: "अगस्त", Sep: "सितंबर", Oct: "अक्टूबर", Nov: "नवंबर", Dec: "दिसंबर" };
   function translate(source) {
     const key = normalize(source);
     if (Object.hasOwn(dictionary, key)) return source.match(/^\s*/)[0] + dictionary[key] + source.match(/\s*$/)[0];
@@ -59,7 +61,7 @@
     if ((m = /^Your location is approximate \(about ([\d.]+) km\)\. Please check the address and drag the pin if needed\.$/.exec(key))) return `आपकी लोकेशन अनुमानित है (लगभग ${m[1]} किमी)। कृपया पता जाँचें और ज़रूरत हो तो पिन खींचें।`;
     if ((m = /^Step (\d) of 2$/i.exec(key))) return `चरण ${m[1]} / 2`;
     if ((m = /^Search all (\d+) services$/.exec(key))) return `सभी ${m[1]} सेवाएँ खोजें`;
-    if ((m = /^from (₹[\d,]+)( \/ (.+))?$/.exec(key))) return `${m[1]} से${m[3] ? " / " + translate(m[3]) : ""}`;
+    if ((m = /^from (₹[\d,]+)( \/ (.+))?$/i.exec(key))) return `${m[1]} से${m[3] ? " / " + translate(m[3]) : ""}`;
     if ((m = /^Estimate · (\d+) jobs?$/.exec(key))) return `अनुमान · ${m[1]} काम`;
     if ((m = /^(\d+) jobs? selected$/.exec(key))) return `${m[1]} काम चुने गए`;
     if ((m = /^· (\d+) selected$/.exec(key))) return `· ${m[1]} चुने गए`;
@@ -76,7 +78,19 @@
     if ((m = /^Price your (.+)$/.exec(key))) return "अपनी सर्विस का खर्च जानें";
     if (/^What's included in /i.test(key)) return "इस सर्विस में क्या शामिल है";
     if ((m = /^Call (\+?[\d ]+)$/.exec(key))) return `${m[1]} पर कॉल करें`;
-    if ((m = /^per (job|set|visit|panel|pair|tyre|side)$/.exec(key))) return `प्रति ${{job:"काम",set:"सेट",visit:"विज़िट",panel:"पैनल",pair:"जोड़ी",tyre:"टायर",side:"साइड"}[m[1]]}`;
+    if ((m = /^per ([a-z-]+)$/.exec(key)) && Object.hasOwn(UNITS, m[1])) return `प्रति ${UNITS[m[1]]}`;
+    if ((m = /^(per [a-z-]+) · (.+)$/.exec(key))) return `${translate(m[1])} · ${translate(m[2])}`;
+    if ((m = /^(Hatchback|Sedan|SUV \/ MUV|Luxury) (₹[\d,]+–[\d,]+)( \+ parts)?(?: · (per [a-z-]+))?$/.exec(key))) return `${translate(m[1])} ${m[2]}${m[3] ? " + पार्ट्स" : ""}${m[4] ? " · " + translate(m[4]) : ""}`;
+    if ((m = /^(Hatchback|Sedan|SUV \/ MUV|Luxury) · standard parts$/.exec(key))) return `${translate(m[1])} · स्टैंडर्ड पार्ट्स`;
+    if ((m = /^(\d+) of (\d+) services · (.+) prices$/.exec(key))) return `${m[2]} में से ${m[1]} सेवाएँ · ${translate(m[3])} की कीमतें`;
+    if ((m = /^Showing all (\d+) services · (.+) prices$/.exec(key))) return `सभी ${m[1]} सेवाएँ · ${translate(m[2])} की कीमतें`;
+    if ((m = /^See all (\d+) services in the$/.exec(key))) return source.replace(key, `सभी ${m[1]} सेवाएँ यहाँ देखें:`);
+    if ((m = /^: (.+)$/.exec(key))) { const t = translate(m[1]); return t === m[1] ? source : source.replace(key, () => ": " + t); }
+    if ((m = /^(\d+) of (\d+): (.+)$/.exec(key))) return `${m[2]} में से ${m[1]}: ${translate(m[3])}`;
+    if ((m = /^Enquire about (.+) on WhatsApp$/.exec(key))) return `व्हाट्सऐप पर ${translate(m[1])} के बारे में पूछें`;
+    if ((m = /^Rated ([\d.]+) out of 5 from (\d+) Google reviews$/.exec(key))) return `${m[2]} Google समीक्षाओं में 5 में से ${m[1]} रेटिंग`;
+    if ((m = /^As shown on our Google Maps listing on (\d+) ([A-Z][a-z]{2})[a-z]* (\d{4})\.$/.exec(key)) && MONTHS[m[2]]) return `${m[1]} ${MONTHS[m[2]]} ${m[3]} को हमारी Google Maps लिस्टिंग के अनुसार।`;
+    if ((m = /^([\d.]+) out of 5 stars$/.exec(key))) return `5 में से ${m[1]} स्टार`;
     return source;
   }
   const observer = new MutationObserver(() => {

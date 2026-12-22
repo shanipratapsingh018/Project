@@ -24,7 +24,7 @@ const B = C.business;
 const backendContext = { window: {} };
 runInNewContext(readFileSync(join(ROOT, "assets/js/backend-config.js"), "utf8"), backendContext, { timeout: 1000 });
 const ONLINE_BOOKING = Boolean(B.bookingEndpoint || backendContext.window.GW_BACKEND?.bookingEnabled);
-const VERSION = "2.9.3";
+const VERSION = "2.9.4";
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const svc = Object.fromEntries(C.services.map((s) => [s.id, s]));
 const candidateUrl = process.env.SITE_URL || B.siteUrl;
@@ -838,7 +838,7 @@ function homepage() {
 
 <section class="band band--white" id="before-after"><div class="wrap">
   <div class="section-head"><span class="eyebrow">Our work</span><h2 data-i18n="sec.gallery">${esc(GALLERY.title)}</h2><p>${esc(GALLERY.subtitle)}</p></div>
-  <div class="ba-grid" data-gallery data-featured data-limit="4"></div>
+  <div class="ba-grid">${galleryCards(galleryItems().filter((i) => i.featured || i.kind === "real").slice(0, 4))}</div>
   <p style="margin-top:24px"><a class="btn btn--outline" href="gallery.html">${ic("image")}Explore the gallery</a></p>
 </div></section>
 
@@ -1132,13 +1132,42 @@ ${ctaBand()}`;
   return layout({ file: "estimate.html", title: "Car Service Cost Calculator Indore | Car Repair Wala", desc: "Estimate your car service or repair cost in Indore. Pick your car and services to see labour, parts and time ranges, then book on WhatsApp.", body, navKey: "estimate.html" });
 }
 
+// Gallery cards are part of the page itself, so nothing below them moves while scripts load.
+function galleryItems() {
+  const shown = GALLERY.items.filter((i) => i.show !== false);
+  return [...shown.filter((i) => i.kind === "real"), ...shown.filter((i) => i.kind !== "real")];
+}
+const waLink = (text) => `https://wa.me/${B.whatsapp}?text=${encodeURIComponent(text)}`;
+function baFigure(img, label, eager) {
+  return `<figure class="ba-shot"><img src="${esc(img.src)}" alt="${esc(img.alt)}" width="${img.width || 800}" height="${img.height || 600}" ${eager ? "" : 'loading="lazy" '}decoding="async"><figcaption class="ba-label ba-label--${label.toLowerCase()}">${label}</figcaption></figure>`;
+}
+function galleryCard(it, eager = false) {
+  const photoWidth = Math.min(it.before.width || 600, it.after.width || 600);
+  const svcName = svc[it.serviceId] ? svc[it.serviceId].name : it.category;
+  const facts = [it.vehicle && ["Vehicle", it.vehicle], it.duration && ["Time taken", it.duration], it.price && ["Price", it.price]].filter(Boolean);
+  return `<article class="ba-card" data-group="${esc(it.group)}" id="ba-${esc(it.id)}">
+      <div class="ba-head"><span class="eyebrow">${esc(it.category)}</span><h3>${esc(it.title)}</h3></div>
+      <div class="ba-pair" style="--photo-width:${photoWidth}px;--comparison-width:${photoWidth * 2 + 8}px" tabindex="0" aria-label="Before and after images, swipe to compare">${baFigure(it.before, "Before", eager)}${baFigure(it.after, "After", eager)}</div>
+      <div class="ba-dots" aria-hidden="true"><span class="on"></span><span></span><em>Swipe to see after →</em></div>
+      <p class="ba-desc">${esc(it.description)}</p>
+      ${facts.length ? `<dl class="ba-facts">${facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>` : ""}
+      <div class="ba-actions">
+        <a class="btn btn--sm" href="booking.html?service=${esc(it.serviceId)}" data-book-similar="${esc(it.serviceId)}">${ic("calendar")} Book Similar Service</a>
+        <a class="btn btn--wa btn--sm" target="_blank" rel="noopener" href="${esc(waLink(`Hello ${B.name}, I'm interested in ${it.category.toLowerCase()} (${svcName}).\nCar (make/model/year): \nArea / PIN: `))}">${ic("wa")} WhatsApp enquiry</a>
+        <a class="btn btn--outline btn--sm" data-tel data-call-now href="tel:${B.phoneE164}">${ic("phone")} Call Now</a>
+      </div>
+    </article>`;
+}
+const galleryCards = (items, eagerCount = 0) => items.map((it, i) => galleryCard(it, i < eagerCount)).join("\n    ") || '<p class="muted">Photos coming soon.</p>';
+const galleryFilters = () => [{ id: "all", label: "All" }, ...GALLERY.groups].map((g, i) => `<button type="button" class="filter${i ? "" : " on"}" data-filter="${g.id}" aria-pressed="${i ? "false" : "true"}">${esc(g.label)}</button>`).join("");
+
 function galleryPage() {
   const body = `
 <section class="page-hero"><div class="wrap"><p class="crumbs"><a href="index.html">Home</a> / Service Gallery</p><span class="eyebrow">Gallery</span><h1>${esc(GALLERY.title)}</h1><p>${esc(GALLERY.subtitle)}</p><div class="hero-ctas"><a class="btn" href="tel:${B.phoneE164}" data-tel data-call-now>${ic("phone")}Call Now</a><a class="btn btn--wa" data-wa="general" href="https://wa.me/${B.whatsapp}">${ic("wa")}WhatsApp us</a></div></div></section>
 <section class="band"><div class="wrap">
   <h2 class="sr-only">Service photo comparisons</h2>
-  <div class="filters" data-gallery-filters="#ba-all" role="toolbar" aria-label="Filter by category"></div>
-  <div class="ba-grid" id="ba-all" data-gallery></div>
+  <div class="filters" data-gallery-filters="#ba-all" role="toolbar" aria-label="Filter by category">${galleryFilters()}</div>
+  <div class="ba-grid" id="ba-all">${galleryCards(galleryItems(), 2)}</div>
 </div></section>
 ${ctaBand("Want a result like this for your car?")}`;
   return layout({ file: "gallery.html", title: "Service Gallery | Car Repair Wala", desc: "Explore car servicing, denting, painting, cleaning, suspension and mechanical repairs in the Car Repair Wala service gallery.", body, navKey: "gallery.html" });
