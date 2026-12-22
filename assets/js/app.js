@@ -1373,10 +1373,34 @@
     $$("[data-phone]").forEach((el) => { el.textContent = B.phoneDisplay; });
     const menu = $(".menu-btn"), nav = $(".nav");
     if (menu && nav) {
-      const closeMenu = () => { nav.classList.remove("open"); menu.setAttribute("aria-expanded", "false"); document.documentElement.classList.remove("menu-open"); };
+      const toggles = $$("[data-nav-toggle]", nav), wide = window.matchMedia("(min-width: 1024px)");
+      const setDrop = (toggle, open) => { toggle.setAttribute("aria-expanded", String(open)); toggle.parentElement.classList.toggle("is-open", open); };
+      const closeDrops = (except) => toggles.forEach((t) => { if (t !== except) setDrop(t, false); });
+      toggles.forEach((toggle) => {
+        const item = toggle.parentElement;
+        let timer, hovered = false;
+        toggle.setAttribute("role", "button"); toggle.setAttribute("aria-controls", toggle.dataset.navToggle); setDrop(toggle, false);
+        item.addEventListener("pointerenter", (e) => { if (e.pointerType !== "mouse" || !wide.matches) return; clearTimeout(timer); hovered = true; closeDrops(toggle); setDrop(toggle, true); });
+        item.addEventListener("pointerleave", (e) => { if (e.pointerType !== "mouse" || !wide.matches) return; timer = setTimeout(() => { hovered = false; setDrop(toggle, false); }, 180); });
+        item.addEventListener("focusout", (e) => { if (wide.matches && !hovered && e.relatedTarget && !item.contains(e.relatedTarget)) setDrop(toggle, false); });
+        toggle.addEventListener("click", (e) => {
+          if (e.ctrlKey || e.metaKey || e.shiftKey) return;
+          e.preventDefault();
+          // The mouse has already opened it, so a click must not close it again.
+          const open = hovered && e.detail > 0 ? true : toggle.getAttribute("aria-expanded") !== "true";
+          closeDrops(toggle); setDrop(toggle, open);
+          if (open && !wide.matches) nav.scrollTop += item.getBoundingClientRect().top - nav.getBoundingClientRect().top - 6;
+        });
+        toggle.addEventListener("keydown", (e) => { if (e.key === " ") { e.preventDefault(); toggle.click(); } });
+      });
+      const closeMenu = () => { closeDrops(); nav.classList.remove("open"); menu.setAttribute("aria-expanded", "false"); document.documentElement.classList.remove("menu-open"); };
       menu.addEventListener("click", () => { const open = nav.classList.toggle("open"); menu.setAttribute("aria-expanded", String(open)); document.documentElement.classList.toggle("menu-open", open); });
-      nav.addEventListener("click", (e) => { if (e.target.closest("a")) closeMenu(); });
-      document.addEventListener("keydown", (e) => { if (e.key === "Escape" && nav.classList.contains("open")) { closeMenu(); menu.focus(); } });
+      nav.addEventListener("click", (e) => { const a = e.target.closest("a"); if (a && !a.dataset.navToggle) closeMenu(); });
+      document.addEventListener("keydown", (e) => { if (e.key !== "Escape") return;
+        const opened = toggles.find((t) => t.getAttribute("aria-expanded") === "true");
+        if (nav.classList.contains("open")) { closeMenu(); menu.focus(); }
+        else if (opened) { const inside = opened.parentElement.contains(document.activeElement); closeDrops(); if (inside) opened.focus(); }
+      });
       document.addEventListener("click", (e) => { if (!nav.contains(e.target) && !menu.contains(e.target)) closeMenu(); });
     }
     let lang = store.lget("cmi-lang") || "en";
