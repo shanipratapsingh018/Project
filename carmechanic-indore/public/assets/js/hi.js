@@ -428,6 +428,10 @@
     "Towing within Indore is on our service list, priced on request. Call us with your location and we confirm availability and the charge first.":"इंदौर में टोइंग हमारी सेवाओं में है, कीमत पूछने पर बताई जाती है। अपनी लोकेशन के साथ कॉल करें; हम पहले उपलब्धता और खर्च बताते हैं।",
     "Can you help with an insurance claim?":"क्या आप इंश्योरेंस क्लेम में मदद कर सकते हैं?",
     "We can share an inspection-based repair estimate. Claim approval and payout are decided by your insurer.":"हम जाँच के आधार पर मरम्मत का अनुमान दे सकते हैं। क्लेम की मंज़ूरी और भुगतान आपकी बीमा कंपनी तय करती है।",
+    "All services & prices":"सभी सेवाएँ और कीमतें",
+    "By car brand":"कार ब्रांड के अनुसार",
+    "By area":"इलाके के अनुसार",
+    "Contact & address":"संपर्क और पता",
   });
   root.CMI_HI = text;
 })(window);

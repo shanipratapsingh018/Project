@@ -24,7 +24,7 @@ const B = C.business;
 const backendContext = { window: {} };
 runInNewContext(readFileSync(join(ROOT, "assets/js/backend-config.js"), "utf8"), backendContext, { timeout: 1000 });
 const ONLINE_BOOKING = Boolean(B.bookingEndpoint || backendContext.window.GW_BACKEND?.bookingEnabled);
-const VERSION = "2.9.5";
+const VERSION = "2.9.6";
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const svc = Object.fromEntries(C.services.map((s) => [s.id, s]));
 const candidateUrl = process.env.SITE_URL || B.siteUrl;
@@ -130,6 +130,25 @@ const NAV = [
   ["about.html", "About Us", "nav.about", "info"],
   ["contact.html", "Contact", "nav.contact", "phone"]
 ];
+// Menu bar dropdowns. Without JavaScript the top link simply opens its own page.
+const pageLinks = (pages) => pages.map((p) => [p.file, p.nav]);
+const isBrandPage = (p) => /^(maruti|hyundai)-/.test(p.file), isAreaPage = (p) => /^car-service-.+-indore\.html$/.test(p.file);
+const navDrops = () => ({
+  "services.html": { id: "services", all: ["services.html", "All services & prices"], groups: [
+    ["", pageLinks([...SERVICE_PAGES, ...LANDING_PAGES.filter((p) => !isBrandPage(p) && !isAreaPage(p))])],
+    ["By car brand", pageLinks(LANDING_PAGES.filter(isBrandPage))],
+    ["By area", pageLinks(LANDING_PAGES.filter(isAreaPage))]
+  ] },
+  "about.html": { id: "about", groups: [["", [["about.html", "About us"], ["index.html#faq", "FAQs"], ["terms.html", "Terms & conditions"], ["privacy.html", "Privacy policy"], ["policies.html", "Cancellation, pickup & billing"]]]] },
+  "contact.html": { id: "contact", groups: [["", [["contact.html", "Contact & address"], ["booking.html", "Book online"], ["pickup-drop.html", "Pickup & drop areas"]]]] }
+});
+const navLinks = (links) => `<ul>${links.map(([h, l]) => `<li><a class="nav-sub" href="${h}">${esc(l)}</a></li>`).join("")}</ul>`;
+function navItem([href, label, key, icon], current) {
+  const drop = navDrops()[href];
+  const link = `<a href="${href}" class="nav-button${href === "index.html" ? " nav-home" : ""}"${current ? ' aria-current="page"' : ""}${drop ? ` data-nav-toggle="nav-drop-${drop.id}"` : ""}>${ic(icon)}<span data-i18n="${key}">${label}</span>${drop ? '<i class="nav-chev" aria-hidden="true"></i>' : ""}</a>`;
+  if (!drop) return link;
+  return `<div class="nav-item">${link}<div class="nav-drop nav-drop--${drop.id}" id="nav-drop-${drop.id}"><div class="nav-panel">${drop.all ? `<a class="nav-sub nav-all" href="${drop.all[0]}">${esc(drop.all[1])}</a>` : ""}${drop.groups.map(([title, links]) => `<div class="nav-group">${title ? `<p class="nav-group-title">${esc(title)}</p>` : ""}${navLinks(links)}</div>`).join("")}</div></div></div>`;
+}
 // Use the owner's exact address everywhere; a Maps search remains a fallback.
 const addressText = () => B.address ? [B.address.street, B.address.locality, B.city, [B.state, B.address.pincode].filter(Boolean).join(" ")].filter(Boolean).join(", ") : "";
 function mapLink(compact = false) {
@@ -196,7 +215,7 @@ ${sprite}
   <div class="wrap">
     <a class="brand" href="index.html">${LOGO}${WORDMARK}</a>
     <button class="menu-btn" aria-expanded="false" aria-controls="site-nav" aria-label="Menu">${ic("menu")}<span>Menu</span></button>
-    <nav class="nav" id="site-nav" aria-label="Main">${NAV.map(([h, l, k, icon]) => `<a href="${h}" class="nav-button${h === "index.html" ? " nav-home" : ""}"${navKey === h ? ' aria-current="page"' : ""}>${ic(icon)}<span data-i18n="${k}">${l}</span></a>`).join("")}</nav>
+    <nav class="nav" id="site-nav" aria-label="Main">${NAV.map((item) => navItem(item, navKey === item[0])).join("")}</nav>
     <div class="header-actions">
       <button class="lang-toggle" type="button">हिंदी</button>
       <a class="btn btn--sm btn--ghost" href="tel:${B.phoneE164}" data-tel aria-label="Call ${esc(B.phoneDisplay)}">${ic("phone")}</a>

@@ -1,3 +1,10 @@
+# v2.9.6 — Menu bar dropdowns
+
+- **Services & Prices, About Us and Contact** open a dropdown on hover or click (tap on phones). Services lists every service page, the Maruti/Hyundai pages and the area pages; new service pages are added automatically by the build.
+- The top item no longer opens its own page directly: the page is the first link in its dropdown. Without JavaScript the top link still opens the page.
+- Colours are unchanged. Works with the keyboard (Enter, Space, Tab, Escape) and in Hindi.
+- New browser tests: `npm run test:nav`.
+
 # v2.9.5 — SEO: services heading, brand links, accident and denting pages
 
 - **Services page:** the main heading is now "Car service & repair prices in Indore"; "Good care. Clear prices." moved to the small line above it.

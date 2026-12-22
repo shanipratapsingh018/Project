@@ -22,6 +22,7 @@
     "test:audit": "python3 tests/audit_fixes_test.py",
     "test:audit-dec": "python3 tests/dec_audit_fixes_test.py",
     "test:audit-22dec": "python3 tests/audit_22dec_fixes_test.py",
+    "test:nav": "python3 tests/nav_dropdown_test.py",
     "prepare:booking-update": "node tools/prepare-booking-update.mjs"
   },
   "engines": {
