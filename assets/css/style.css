@@ -580,6 +580,8 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--s
 .care-section { padding: 70px 0 58px; background: #fffdf9; }
 .service-section-heading { display: flex; gap: 30px; align-items: end; justify-content: space-between; margin-bottom: 30px; }
 .service-section-heading h2 { font-size: clamp(2.1rem,3.6vw,3.2rem); line-height: 1; margin-top: 12px; }
+/* Hindi letters have marks above and below the line, so these large headings need more room. */
+.services-hero h1:lang(hi), .service-section-heading h2:lang(hi), .ticket-copy h2:lang(hi), .care-package h3:lang(hi), .service-menu-card h3:lang(hi) { line-height: 1.25; letter-spacing: normal; }
 .service-section-heading > p { color: var(--ink-2); max-width: 370px; font-size: .98rem; margin: 0; }
 .care-packages { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 20px; }
 .care-package { display: flex; flex-direction: column; padding: 26px; border: 1px solid #dedbd3; border-radius: 20px; background: white; box-shadow: 0 6px 0 #eeebe5; min-width: 0; }

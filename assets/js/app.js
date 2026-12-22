@@ -726,44 +726,10 @@
     });
   }
 
-  /* ---------- Before & After gallery (data in gallery.js) ---------- */
-  const GL = window.CMI_GALLERY || { items: [], groups: [] };
-  function galleryItems() {
-    const vis = GL.items.filter((i) => i.show !== false);
-    return [...vis.filter((i) => i.kind === "real"), ...vis.filter((i) => i.kind !== "real")];
-  }
-  function baFigure(img, label, eager) {
-    return `<figure class="ba-shot"><img src="${esc(img.src)}" alt="${esc(img.alt)}" width="${img.width || 800}" height="${img.height || 600}" ${eager ? "" : 'loading="lazy"'} decoding="async"><figcaption class="ba-label ba-label--${label.toLowerCase()}">${label}</figcaption></figure>`;
-  }
-  function galleryCard(it, i) {
-    const photoWidth = Math.min(it.before.width || 600, it.after.width || 600);
-    const svcName = svcById[it.serviceId] ? svcById[it.serviceId].name : it.category;
-    const facts = [it.vehicle && ["Vehicle", it.vehicle], it.duration && ["Time taken", it.duration], it.price && ["Price", it.price]].filter(Boolean);
-    return `<article class="ba-card" data-group="${esc(it.group)}" id="ba-${esc(it.id)}">
-      <div class="ba-head"><span class="eyebrow">${esc(it.category)}</span><h3>${esc(it.title)}</h3></div>
-      <div class="ba-pair" style="--photo-width:${photoWidth}px;--comparison-width:${photoWidth * 2 + 8}px" tabindex="0" aria-label="Before and after images, swipe to compare">${baFigure(it.before, "Before", i < 2)}${baFigure(it.after, "After", i < 2)}</div>
-      <div class="ba-dots" aria-hidden="true"><span class="on"></span><span></span><em>Swipe to see after →</em></div>
-      <p class="ba-desc">${esc(it.description)}</p>
-      ${facts.length ? `<dl class="ba-facts">${facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>` : ""}
-      <div class="ba-actions">
-        <a class="btn btn--sm" href="booking.html?service=${esc(it.serviceId)}" data-book-similar="${esc(it.serviceId)}">${ICON.calendar} Book Similar Service</a>
-        <a class="btn btn--wa btn--sm" target="_blank" rel="noopener" href="${waUrl(`Hello ${B.name}, I'm interested in ${it.category.toLowerCase()} (${svcName}).\nCar (make/model/year): \nArea / PIN: `)}">${ICON.wa} WhatsApp enquiry</a>
-        <a class="btn btn--outline btn--sm" data-tel data-call-now href="tel:${B.phoneE164}">${ICON.phone} Call Now</a>
-      </div>
-    </article>`;
-  }
-  function renderGallery() {
-    $$("[data-gallery]").forEach((el) => {
-      let items = galleryItems();
-      const ids = (el.getAttribute("data-ids") || "").split(",").filter(Boolean);
-      if (ids.length) items = ids.map((id) => items.find((x) => x.id === id)).filter(Boolean);
-      if (el.hasAttribute("data-featured")) items = items.filter((x) => x.featured || x.kind === "real");
-      const limit = Number(el.getAttribute("data-limit")); if (limit) items = items.slice(0, limit);
-      el.innerHTML = items.map(galleryCard).join("") || `<p class="muted">Photos coming soon.</p>`;
-    });
+  /* ---------- Before & After gallery (cards and filters are in the page: tools/build.mjs, data in gallery.js) ---------- */
+  function mountGallery() {
     $$("[data-gallery-filters]").forEach((bar) => {
       const grid = $(bar.getAttribute("data-gallery-filters"));
-      bar.innerHTML = [{ id: "all", label: "All" }, ...GL.groups].map((g, i) => `<button type="button" class="filter${i ? "" : " on"}" data-filter="${g.id}" aria-pressed="${i ? "false" : "true"}">${esc(g.label)}</button>`).join("");
       bar.addEventListener("click", (e) => {
         const b = e.target.closest("[data-filter]"); if (!b) return;
         $$("[data-filter]", bar).forEach((x) => { x.classList.toggle("on", x === b); x.setAttribute("aria-pressed", x === b); });
@@ -1025,6 +991,8 @@
     // A slot stops taking requests 30 minutes before it ends; the check repeats every minute while the page is open.
     const SLOT_CUTOFF = 0.5;
     const dayFirst = $('input[name="b-day"]', f), timeFirst = $('input[name="b-time"]', f);
+    const TODAY_OVER = "Today's slots are over. Please choose another day.";
+    const todayClosed = (h) => h >= Math.max(...ends) - SLOT_CUTOFF;
     function updateSlots() {
       let dropped = false;
       // Still open after midnight: "Tomorrow" is now today, and a "Today" choice (yesterday) has to be made again.
@@ -1033,7 +1001,8 @@
         if (was === "tomorrow") setRadio("b-day", "today");
         else if (was === "today") { $('input[name="b-day"][value="today"]', f).checked = false; toggleDate(); fieldError(dayFirst, "The date has changed. Please choose the day again."); dropped = true; }
       }
-      const isToday = radioVal("b-day") === "today", h = nowHourIST();
+      const h = nowHourIST(), pickedToday = radioVal("b-day") === "pick" && dateIn.value === today();
+      const isToday = radioVal("b-day") === "today" || pickedToday;
       let anyOff = false;
       $$('input[name="b-time"]', f).forEach((r) => {
         const i = B.timeSlots.indexOf(r.value);
@@ -1044,12 +1013,15 @@
       const note = $("[data-b-passed]", f); if (note) note.hidden = !anyOff;
       // Late at night "Today" has no slots left.
       const todayBtn = $('input[name="b-day"][value="today"]', f);
-      const closed = h >= Math.max(...ends) - SLOT_CUTOFF;
+      const closed = todayClosed(h);
       todayBtn.disabled = closed; todayBtn.closest(".seg-opt").classList.toggle("off", closed);
-      if (closed && todayBtn.checked) { todayBtn.checked = false; toggleDate(); fieldError(dayFirst, "Today's slots are over. Please choose another day."); dropped = true; }
+      if (closed && todayBtn.checked) { todayBtn.checked = false; toggleDate(); fieldError(dayFirst, TODAY_OVER); dropped = true; }
+      if (closed && pickedToday) { fieldError(dateIn, TODAY_OVER); dropped = true; }
       return dropped;
     }
     $$('input[name="b-day"]', f).forEach((r) => r.addEventListener("change", () => { fieldError(dayFirst, ""); updateSlots(); }));
+    // On the form, after its own change handler, which clears the message of the field just edited.
+    f.addEventListener("change", (e) => { if (e.target === dateIn) { fieldError(timeFirst, ""); updateSlots(); } });
     $$('input[name="b-time"]', f).forEach((r) => r.addEventListener("change", () => fieldError(timeFirst, "")));
     updateSlots();
     setInterval(updateSlots, 60000);
@@ -1154,7 +1126,7 @@
           ok = fieldError($("#b-address", f), $("#b-address", f).value.trim().length >= 5 ? "" : "Enter the pickup address.") && ok;
           ok = fieldError(pinIn, F.validPin(pinIn.value) ? "" : "Enter a 6-digit PIN code (it cannot start with 0).") && ok;
         }
-        if (radioVal("b-day") === "pick") ok = fieldError(dateIn, dateIn.value ? dateIssue(dateIn) : "Choose a date, or pick Today / Tomorrow.") && ok;
+        if (radioVal("b-day") === "pick") ok = fieldError(dateIn, dateIn.value ? dateIssue(dateIn) || (dateIn.value === today() && todayClosed(nowHourIST()) ? TODAY_OVER : "") : "Choose a date, or pick Today / Tomorrow.") && ok;
         else fieldError(dateIn, "");
       }
       if (!ok) { const inv = $('[aria-invalid="true"]', steps[i]); if (inv) inv.focus(); }
@@ -1372,7 +1344,7 @@
       setTimeout(() => est.cmiFocusCar && est.cmiFocusCar(), 450);
     }));
     $$("[data-booking]").forEach(mountBooking);
-    renderPackages(); renderRateTables(); renderReviews(); renderAreas(); renderGallery();
+    renderPackages(); renderRateTables(); renderReviews(); renderAreas(); mountGallery();
     $$("form[data-review-form]").forEach(mountReviewForm);
     $$("[data-workshop-slider]").forEach(mountWorkshopSlider);
     $$("[data-service-explorer]").forEach(mountServiceExplorer);
