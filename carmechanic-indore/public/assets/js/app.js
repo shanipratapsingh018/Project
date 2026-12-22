@@ -54,6 +54,24 @@
     if (heading) { heading.tabIndex = -1; heading.focus({ preventScroll: true }); }
   }
 
+  /* ---------- Google Analytics (off until business.googleAnalyticsId is set) ----------
+     Counts actions only. Never pass names, numbers, car details or message text to track(). */
+  function track(event, params) { if (window.gtag) window.gtag("event", event, params || {}); }
+  function mountAnalytics() {
+    // Only the live site is counted, so local previews and tests never reach the reports.
+    if (!/^G-[A-Z0-9]+$/.test(B.googleAnalyticsId || "") || location.origin !== new URL(B.siteUrl).origin) return;
+    window.dataLayer = window.dataLayer || [];
+    window.gtag = function () { window.dataLayer.push(arguments); };
+    window.gtag("js", new Date());
+    window.gtag("config", B.googleAnalyticsId, { allow_google_signals: false, allow_ad_personalization_signals: false });
+    const s = document.createElement("script"); s.async = true; s.src = "https://www.googletagmanager.com/gtag/js?id=" + B.googleAnalyticsId; document.head.appendChild(s);
+    document.addEventListener("click", (e) => {
+      const a = e.target.closest && e.target.closest("a[href]"); if (!a) return;
+      if (a.protocol === "tel:") track("call_click");
+      else if (a.hostname === "wa.me") track("whatsapp_click");
+    }, true);
+  }
+
   /* ---------- WhatsApp ---------- */
   function waUrl(text) { return "https://wa.me/" + B.whatsapp + (text ? "?text=" + encodeURIComponent(text) : ""); }
   window.CMI_waUrl = waUrl;
@@ -651,19 +669,16 @@
   }
   function feedbackWa() { return waUrl(`Hello ${B.name}, I'd like to share feedback about my car service.\nName: \nCar: \nService: \nMy feedback: `); }
   function renderReviews() {
-    const genuine = RV.items.filter((r) => r.isSample === false && r.approved === true && r.consent === true);
+    const genuine = RV.items.filter((r) => r.isSample === false && r.approved === true && (r.consent === true || r.source === "Google"));
     const samples = RV.items.filter((r) => r.isSample);
     const list = genuine.length ? genuine : RV.showSamples ? samples : [];
-    const isSample = !genuine.length;
     $$("[data-review-summary]").forEach((el) => {
       const snap = RV.snapshot;
       el.hidden = !(genuine.length && snap && Number.isFinite(snap.rating) && snap.rating >= 0 && snap.rating <= 5 && Number.isInteger(snap.count) && snap.count > 0);
-      if (!el.hidden) el.innerHTML = `<strong>${esc(snap.rating.toFixed(1))} / 5</strong> · ${esc(snap.count)} Google reviews <span class="tag">${esc(snap.businessName)}</span><p class="small muted">${esc(snap.source)}. Rating snapshot, not a live Google feed. These reviews were posted under our garage’s name, ${esc(snap.businessName)}.</p>`;
+      if (!el.hidden) el.innerHTML = `<strong>${esc(snap.rating.toFixed(1))} / 5</strong> · ${esc(snap.count)} Google reviews <span class="tag">${esc(snap.businessName)}</span><p class="small muted">As shown on our Google Maps listing on ${esc(snap.asOf)}. <a href="${esc(RV.googleProfileUrl || B.googleBusinessProfileUrl)}" target="_blank" rel="noopener">Read the reviews on Google</a>.</p>`;
     });
     $$("[data-reviews]").forEach((el) => {
       const limit = Number(el.getAttribute("data-limit")) || list.length;
-      const notice = $("[data-reviews-notice]", el.parentElement);
-      if (notice) notice.hidden = !(isSample && list.length);
       if (!list.length) {
         const snap = RV.snapshot;
         const okSnap = snap && Number.isFinite(snap.rating) && snap.rating >= 0 && snap.rating <= 5 && Number.isInteger(snap.count) && snap.count > 0 && snap.asOf;
@@ -679,7 +694,7 @@
           <blockquote>“${esc(r.text)}”</blockquote>
           <figcaption>
             <span class="avatar" aria-hidden="true">${esc((r.name || "?").split(" ").map((w) => w[0]).join("").slice(0, 2))}</span>
-            <span><cite>${esc(r.name)}</cite><span class="small muted">${[r.service, r.vehicle, r.date].filter(Boolean).map(esc).join(" · ")}</span>
+            <span><cite>${/^https:\/\//i.test(r.url || "") ? `<a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.name)}</a>` : esc(r.name)}</cite><span class="small muted">${[r.service, r.vehicle, r.date].filter(Boolean).map(esc).join(" · ")}</span>
             ${r.isSample ? '<span class="small sample-note">Demo content — not a real customer</span>' : ""}</span>
           </figcaption>
         </figure>`).join("");
@@ -1284,6 +1299,7 @@
           if (!F.receipt(acknowledgement, B.bookingIdempotency ? requestId : "")) throw new Error("Receipt not confirmed");
           f.hidden = true; store.remove("cmi-booking"); store.remove("cmi-est"); store.remove("cmi-est-back"); hideQuick(true); $("[data-b-estimate]", root).hidden = true;
           out.innerHTML = successHtml(p);
+          track("booking_request");
         } catch (err) {
           const fail = bookingFailure(err, controller.signal.aborted);
           out.innerHTML = `<div class="status status--bad" role="alert"><div><strong>${esc(fail.title)}</strong>${esc(fail.text)}</div></div><a class="btn btn--wa" target="_blank" rel="noopener" href="${waUrl(bookingText(p))}">${ICON.wa} ${esc(fail.button)}</a>`;
@@ -1408,10 +1424,7 @@
     $$(".lang-toggle").forEach((b) => b.addEventListener("click", () => { lang = lang === "hi" ? "en" : "hi"; store.lset("cmi-lang", lang); applyLang(lang); }));
     $$("[data-year]").forEach((el) => { el.textContent = new Date().getFullYear(); });
     renderOpenStatus(); setInterval(renderOpenStatus, 60000);
-    if (B.googleAnalyticsId) {
-      const s = document.createElement("script"); s.async = true; s.src = "https://www.googletagmanager.com/gtag/js?id=" + B.googleAnalyticsId; document.head.appendChild(s);
-      window.dataLayer = window.dataLayer || []; window.gtag = function () { dataLayer.push(arguments); }; gtag("js", new Date()); gtag("config", B.googleAnalyticsId);
-    }
+    mountAnalytics();
   }
   document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", boot) : boot();
 })();

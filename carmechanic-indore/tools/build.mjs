@@ -24,7 +24,7 @@ const B = C.business;
 const backendContext = { window: {} };
 runInNewContext(readFileSync(join(ROOT, "assets/js/backend-config.js"), "utf8"), backendContext, { timeout: 1000 });
 const ONLINE_BOOKING = Boolean(B.bookingEndpoint || backendContext.window.GW_BACKEND?.bookingEnabled);
-const VERSION = "2.9.6";
+const VERSION = "2.9.7";
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const svc = Object.fromEntries(C.services.map((s) => [s.id, s]));
 const candidateUrl = process.env.SITE_URL || B.siteUrl;
@@ -783,9 +783,8 @@ function reviewForm() {
 function reviewsSection(full = false) {
   return `<section class="band band--white" id="reviews"><div class="wrap">
   <div class="section-head"><span class="eyebrow">Reviews</span><h2 data-i18n="sec.reviews">What Our Customers Say</h2></div>
-  <p class="notice" data-reviews-notice hidden><strong>Sample content:</strong> the six reviews below are demo testimonials that show how reviews will appear. They are not real customers or Google reviews and will be replaced by verified reviews shared with permission.</p>
   <div class="notice" data-review-summary hidden></div>
-  <div class="reviews reviews--six" data-reviews></div>
+  <div class="reviews reviews--six" data-reviews${full ? "" : ' data-limit="3"'}></div>
   <div class="share-box"><div><h3>Serviced your car with us?</h3><p>Tell us how it went. With your permission we'll publish your review here.</p></div>
     <div class="hero-ctas"><a class="btn" data-share-review href="reviews.html#write-review">${ic("star")}Write a website review</a><a class="btn btn--outline" data-google-review ${B.googleBusinessProfileUrl ? `href="${esc(B.googleBusinessProfileUrl)}" target="_blank" rel="noopener noreferrer"` : "hidden"}>${B.googleBusinessProfileUrl ? "Car Repair Wala on Google" : "Review on Google"}</a><a class="btn btn--wa" data-feedback-wa href="https://wa.me/${B.whatsapp}">${ic("wa")}Feedback on WhatsApp</a></div></div>
   ${full ? "" : `<p style="margin-top:20px"><a href="reviews.html">More about our reviews →</a></p>`}
@@ -1124,6 +1123,7 @@ const privacy = legalPage("privacy.html", "Privacy Policy | Car Repair Wala", "P
   ["How it's used", `<p>To contact you about your enquiry, arrange pickup and service, and send your quotation and bill. Feedback you send through the review form is used to respond to your experience. Your display name, rating, car model, service and feedback are published only if you choose the optional publication permission and the garage approves the review. Private feedback is not published.</p>`],
   ["Location (optional)", `<p>The booking form never asks for your location unless you tap “Use my current location”. If you tap it, your browser asks your permission and then shares your position with the page. It is used only to fill in your pickup address: the position is sent to OpenStreetMap's address lookup service (Nominatim) to find the street and PIN code, a small OpenStreetMap map is shown so you can adjust the pin, and a Google Maps link to that spot is included in your booking so the driver can find you. You can clear it with “Don’t use my location” or simply type your address instead.</p>`],
   ["WhatsApp", `<p>If you use the WhatsApp buttons, your message is sent through WhatsApp and is subject to WhatsApp's own privacy policy.</p>`],
+  ...(B.googleAnalyticsId ? [["Visitor statistics", `<p>We use Google Analytics to count visits and how often the Call, WhatsApp and booking buttons are used. It sets cookies and receives technical details such as your device type and approximate location. We do not send it your name, mobile number, car details, address or message.</p>`]] : []),
   ["Images", `<p>Images and fonts are served with this website. Stock photos, where used, are credited. External services such as WhatsApp or Google receive connection information when you follow their links.</p>`],
   ["Storage", `<p>The cost estimator runs in your browser. Booking details you send are kept only as long as needed for your service and records.</p><p>The estimator temporarily keeps its booking handoff in session storage in this browser tab; closing the tab clears that session. Language preference is saved locally. Online booking form submissions are stored in Car Repair Wala's private Supabase database for authorised owner access, so the garage can contact you about the request. WhatsApp buttons and the service-page quick-enquiry forms prepare messages that you must send in WhatsApp. Private job files and billing records may also be stored there. Technical request identifiers and short-lived rate limits help prevent duplicate requests and abuse. Contact the garage about access, correction, deletion and record retention; billing records may need to be retained for legal requirements.</p>`],
   ["Your choices", `<p>Ask us at any time to see or delete the details we hold about you by contacting <span data-phone>${esc(B.phoneDisplay)}</span>.</p>`]

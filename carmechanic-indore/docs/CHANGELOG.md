@@ -1,3 +1,10 @@
+# v2.9.7 — Google reviews, visitor statistics, old demo text removed
+
+- **Reviews:** the 5 reviews on our own Google listing (22 Dec 2026) are shown word for word with the reviewer's name. The rating line now says 5 reviews (was 7, from 15 Nov). The homepage shows the first 3, the Reviews page shows all.
+- **Hidden text:** the old "demo testimonials" notice is gone from the code of the home and Reviews pages.
+- **Google Analytics:** on, with the owner's ID. Counts visits, Call taps, WhatsApp taps and accepted online bookings, on the live domain only, without customer details. The privacy page has a new "Visitor statistics" section.
+- New browser tests: `npm run test:reviews-analytics`.
+
 # v2.9.6 — Menu bar dropdowns
 
 - **Services & Prices, About Us and Contact** open a dropdown on hover or click (tap on phones). Services lists every service page, the Maruti/Hyundai pages and the area pages; new service pages are added automatically by the build.

@@ -255,6 +255,7 @@
     "After an accident, start with an inspection.":"दुर्घटना के बाद शुरुआत जाँच से करें।",
     "A proper foam wash lifts Indore's dust off the paint instead of rubbing it in.":"सही फ़ोम वॉश इंदौर की धूल को पेंट पर रगड़ने के बजाय उठाकर हटाता है।",
     "What Our Customers Say":"हमारे ग्राहक क्या कहते हैं",
+    "Vehicle body and trim repair":"गाड़ी की बॉडी और ट्रिम रिपेयर",
     "Read the reviews on Google":"Google पर समीक्षाएँ पढ़ें",
     "Serviced your car with us?":"हमसे कार की सर्विस करवाई है?",
     "Tell us how it went. With your permission we'll publish your review here.":"अपना अनुभव बताएँ। आपकी अनुमति से हम आपकी समीक्षा यहाँ दिखाएँगे।",

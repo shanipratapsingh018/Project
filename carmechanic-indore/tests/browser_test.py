@@ -230,17 +230,19 @@ with sync_playwright() as p:
     pg.fill("#b-address", "12, Test Colony"); pg.fill("#b-pin", "45201")
     pg.click("[data-b-next]")
     check("6-digit PIN" in pg.inner_text("[data-booking]"), "Booking validates PIN")
+    pg.evaluate("window.gaCalls=[];window.gtag=(...a)=>{window.gaCalls.push(a)};0")
     pg.fill("#b-pin", "452010"); pg.click("[data-b-next]")
     pg.locator('[data-b-result] h2').filter(has_text='Request received').wait_for()
+    check(pg.evaluate("window.gaCalls")==[["event","booking_request",{}]], "An accepted booking is counted once, without customer details")
     check(len(booking_requests)==1 and booking_requests[0][1]['mobile']=='9876543210' and booking_requests[0][1]['model']=='Jeep Compass' and booking_requests[0][1]['pin']=='452010' and len(booking_requests[0][1]['services'])>=1, "Enabled website form posts customer, car and pickup details to the configured function")
     check(bool(booking_requests[0][0].get('apikey')) and bool(booking_requests[0][0].get('x-idempotency-key')), "Online booking includes the public key and a duplicate-safe request ID")
     check("Request received" in pg.text_content("[data-b-result]") and "confirmed only after" in pg.inner_text("[data-b-result]") and pg.locator("[data-b-result] .b-next li").count()==3, "Online receipt explains the next steps and still requires the garage to confirm")
     pg.screenshot(path=f"{SHOTS}/booking-mobile.png", full_page=False)
 
-    # Reviews: genuine customer invitation, no borrowed testimonials
+    # Reviews: the garage's own Google reviews, no sample testimonials
     pg.goto(BASE + "index.html"); pg.wait_for_load_state("networkidle")
-    check(pg.locator("#reviews .review").count() == 0 and pg.locator("#reviews .tag--demo").count() == 0, "No reviews from another garage or sample testimonials")
-    check(pg.locator("#reviews [data-review-summary]").is_hidden() and pg.locator("#reviews .review-empty").is_visible(), "No borrowed Google rating; invite genuine Car Repair Wala customers instead")
+    check(pg.locator("#reviews .review").count() == 3 and pg.locator("#reviews .tag--demo").count() == 0, "Homepage shows 3 Google reviews and no sample testimonials")
+    check("22 Dec 2026" in pg.inner_text("#reviews [data-review-summary]") and pg.locator("#reviews .review-empty").count() == 0, "Rating line says when the Google listing was checked")
     check(pg.get_attribute("#reviews [data-share-review]", "href") == "reviews.html#write-review", "Website reviews link to the customer feedback form")
     check(pg.locator("#before-after .ba-card").count() == 4, "Homepage shows 4-card Before & After preview")
 

@@ -73,8 +73,24 @@ Square-ish photos work best: gallery tiles are shown 1:1 and cropped to fill.
 5. Put an actual Google Business Profile → Ask for reviews URL in `googleReviewUrl` to enable
    the separate "Review on Google" action. Website feedback remains available.
 
+6. Reviews posted on our own Google Maps listing: copy the words exactly, use `source: "Google"`,
+   `isSample: false`, `approved: true`, the name shown there, and optionally `date` and `url` (https link to
+   the review or the reviewer). `consent` is not needed because the review is already public on Google.
+   Add every review, not only the good ones, newest first: the homepage shows the first 3 and the
+   Reviews page shows all. Update `snapshot` (rating, count, date) at the same time.
+
 Never copy another garage's reviews or publish feedback without customer permission.
 Do not add unsupported ratings or counts to structured data.
+
+## Google Analytics
+
+`config.js → business.googleAnalyticsId` takes the GA4 Measurement ID (`G-…`); run `npm run build`
+afterwards so the privacy page mentions it. Only the live domain is counted. Events: `call_click`,
+`whatsapp_click` (button taps, not sent messages) and `booking_request` (accepted online bookings).
+
+**Before turning it on:** in Google Analytics → Admin → Data streams → Web → Enhanced measurement,
+switch off **Outbound clicks** and **Form interactions**. WhatsApp links carry the customer's name and
+number in the link, and Outbound clicks would send that link to Google.
 
 ## 4. Hours
 
