@@ -237,7 +237,7 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--s
 /* Reviews */
 .reviews { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
 @media (max-width: 860px) { .reviews { grid-template-columns: minmax(0, 1fr); } }
-.review { border: 1.5px dashed #c9ced4; border-radius: var(--r); padding: 22px; display: grid; gap: 10px; background: var(--card); }
+.review { margin: 0; border: 1.5px dashed #c9ced4; border-radius: var(--r); padding: 22px; display: grid; grid-template-rows: auto 1fr auto; gap: 10px; background: var(--card); }
 .review.sample { background: repeating-linear-gradient(135deg, #fafafa 0 10px, #f3f4f5 10px 20px); }
 .review blockquote { margin: 0; font-size: 1.02rem; }
 .review cite { font-style: normal; font-weight: 600; font-size: .92rem; }

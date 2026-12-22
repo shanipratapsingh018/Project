@@ -89,6 +89,7 @@
     if ((m = /^(\d+) of (\d+): (.+)$/.exec(key))) return `${m[2]} में से ${m[1]}: ${translate(m[3])}`;
     if ((m = /^Enquire about (.+) on WhatsApp$/.exec(key))) return `व्हाट्सऐप पर ${translate(m[1])} के बारे में पूछें`;
     if ((m = /^Rated ([\d.]+) out of 5 from (\d+) Google reviews$/.exec(key))) return `${m[2]} Google समीक्षाओं में 5 में से ${m[1]} रेटिंग`;
+    if ((m = /^· (\d+) Google reviews$/.exec(key))) return `· ${m[1]} Google समीक्षाएँ`;
     if ((m = /^As shown on our Google Maps listing on (\d+) ([A-Z][a-z]{2})[a-z]* (\d{4})\.$/.exec(key)) && MONTHS[m[2]]) return `${m[1]} ${MONTHS[m[2]]} ${m[3]} को हमारी Google Maps लिस्टिंग के अनुसार।`;
     if ((m = /^([\d.]+) out of 5 stars$/.exec(key))) return `5 में से ${m[1]} स्टार`;
     return source;
