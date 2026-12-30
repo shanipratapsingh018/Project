@@ -42,12 +42,13 @@ const ICONS = {
   call: '<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/>',
   wa: '<path d="M4 20l1.3-4A8 8 0 1 1 8 18.7z"/><path d="M9 9.5c.3 2 2.5 4.2 4.5 4.5l1.2-1.2 1.8.8c-.2 1-1 1.8-2 1.8A6 6 0 0 1 8.6 9.5c0-1 .8-1.8 1.8-2l.8 1.8z"/>',
   map: '<path d="M12 21s-6-5.6-6-11a6 6 0 0 1 12 0c0 5.4-6 11-6 11z"/><circle cx="12" cy="10" r="2.2"/>',
+  trash: '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/>',
   refresh: '<path d="M20 11a8 8 0 0 0-14.3-4.9L4 8"/><path d="M4 4v4h4M4 13a8 8 0 0 0 14.3 4.9L20 16"/><path d="M20 20v-4h-4"/>',
 };
 const icon = (name) => `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${ICONS[name] || ""}</svg>`;
 const STATUS_LABEL = {
   new: "New", confirmed: "Confirmed", in_progress: "In progress", ready: "Ready", delivered: "Delivered",
-  cancelled: "Cancelled", inspection: "Inspection", awaiting_approval: "Waiting for OK", pending: "Pending",
+  cancelled: "Cancelled", deleted: "Deleted", inspection: "Inspection", awaiting_approval: "Waiting for OK", pending: "Pending",
   approved: "Approved", declined: "Declined", draft: "Draft", issued: "Issued", void: "Void", active: "Active",
   archived: "Archived", reversed: "Reversed", call: "Phone call", whatsapp: "WhatsApp", walk_in: "Walk-in",
   website: "Website", cash: "Cash", upi: "UPI", bank: "Bank transfer", card: "Card", other: "Other",
@@ -143,12 +144,19 @@ const area = (name, label, value = "", max = 2000) =>
 const dropdown = (name, label, values, current) =>
   `<label>${e(label)}<select name="${e(name)}">${opts(values, current)}</select></label>`;
 const errorBox = '<div class="form-error error" role="alert"></div>';
-function toast(text) {
+let toastTimer;
+function toast(text, undo) {
   const node = document.querySelector("#toast");
+  clearTimeout(toastTimer);
   node.textContent = text;
-  setTimeout(() => {
-    if (node.textContent === text) node.textContent = "";
-  }, 5000);
+  if (undo) {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.textContent = "Undo";
+    b.onclick = () => { node.textContent = ""; undo(); };
+    node.append(b);
+  }
+  toastTimer = setTimeout(() => { node.textContent = ""; }, undo ? 10000 : 5000);
 }
 function modal(title, body, wide = false) {
   dialog.classList.toggle("wide", wide);
@@ -212,6 +220,7 @@ function lock() {
   user = null;
   epoch++;
   clearTimeout(idleTimer);
+  document.querySelector("#toast").textContent = "";
   dialog.close();
   dialog.innerHTML = "";
   rows = [];
@@ -331,6 +340,35 @@ const greeting = () => {
   const h = Number(new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Kolkata", hour: "2-digit", hourCycle: "h23" }).format(new Date()));
   return h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : "Good evening";
 };
+// "4 PM – 6 PM" → 16, so today's cars list in arrival order; no time goes last.
+const slotHour = (b) => {
+  const m = /(\d{1,2})(?::\d{2})?\s*(AM|PM)?/i.exec(b.preferred_time || "");
+  if (!m) return 99;
+  const half = m[2] || /(AM|PM)/i.exec(b.preferred_time)?.[1] || "";
+  return (Number(m[1]) % 12) + (/pm/i.test(half) ? 12 : 0);
+};
+const countBy = (values) => Object.entries(values.reduce((all, v) => ({ ...all, [v]: (all[v] || 0) + 1 }), {})).sort((x, y) => y[1] - x[1]);
+function homeHtml(sum, latest, coming, recent) {
+  const tiles = [
+    ["New bookings", sum.new_bookings, "bookings:new", Number(sum.new_bookings) > 0 ? "orange" : "", "Reply now →"],
+    ["Coming today", coming.length, "today", "", ""],
+    ["Cars in workshop", sum.active_jobs, "jobs:", "", ""],
+    ["Bills unpaid", moneyShort(sum.outstanding), "invoices:issued", Number(sum.outstanding) > 0 ? "orange" : "", ""],
+  ];
+  const tile = ([label, value, go, cls, hint]) => {
+    const inner = `<span class="label">${label}</span><strong>${e(value)}</strong>${hint && Number(value) ? `<span class="hint">${hint}</span>` : ""}`;
+    return `<button type="button" class="stat ${cls}" data-go="${go}">${inner}</button>`;
+  };
+  const sources = countBy(recent.map((b) => b.source)), top = countBy(recent.flatMap((b) => b.services || [])).slice(0, 3);
+  const bars = (items, text) => `<ul class="bars">${items.map(([k, n]) => `<li><span>${e(text(k))}</span><i><b style="width:${Math.round((n / items[0][1]) * 100)}%"></b></i><em>${n}</em></li>`).join("")}</ul>`;
+  return `<section class="hero home-head"><img src="../assets/img/car-repair-wala-logo.png" alt=""><div><h1>${greeting()}</h1><p>${e(new Date().toLocaleDateString(locale(), { weekday: "long", day: "numeric", month: "long", timeZone: "Asia/Kolkata" }))}</p></div><div class="hero-acts">${btn("+ Booking", "new:bookings", "primary")}${btn("+ Bill", "new:invoices", "dark")}</div></section>
+<div class="stats">${tiles.map(tile).join("")}</div>
+<div class="sec-head"><h2>New bookings</h2>${latest.length ? `<button type="button" class="linkish" data-go="bookings:new">See all</button>` : ""}</div>
+<div class="cards home-cards">${latest.length ? latest.map(bookingCard).join("") : `<div class="empty"><strong>No new bookings.</strong><span>You're all caught up. New website bookings appear here.</span></div>`}</div>
+<div class="home-panels"><section class="panel" id="today-panel"><h2>Coming today</h2>${coming.length ? `<ul class="today">${coming.map((b) => `<li data-open="booking:${e(b.id)}"><div><button type="button" class="linkish" data-action="booking:${e(b.id)}">${e(b.name)}</button><small><span>${e(b.preferred_time || "Time not chosen")}</span> · <span>${e(carOf(b))}</span>${b.pickup ? " · <span>Pickup</span>" : ""}</small></div>${badge(b.status, "bookings")}<a class="btn icon-btn" href="${telLink(b.mobile)}" aria-label="Call">${icon("call")}</a></li>`).join("")}</ul>` : `<p class="muted small">No car is booked for today.</p>`}</section>
+<section class="panel"><h2>Money received</h2><div class="money"><div><span>Today</span><strong>${e(moneyShort(sum.collected_today))}</strong></div><div><span>This month</span><strong>${e(moneyShort(sum.collected_month))}</strong></div></div><button type="button" class="linkish" data-go="payments:">See payments</button></section>
+<section class="panel"><h2>Bookings in the last 30 days</h2>${recent.length ? `<p class="big-num">${recent.length}</p><h3>Where they came from</h3>${bars(sources, statusLabel)}${top.length ? `<h3>Most asked for</h3>${bars(top, (k) => k)}` : ""}` : `<p class="muted small">No bookings yet.</p>`}</section></div>`;
+}
 async function render() {
   if (!owner) return;
   const generation = ++epoch;
@@ -338,24 +376,21 @@ async function render() {
   const content = app.querySelector("#content");
   try {
     if (screen === "overview") {
-      const [sum, fresh] = await Promise.all([
+      const day = today(), since = new Date(Date.now() - 30 * 864e5).toISOString();
+      const live = () => client.from("admin_bookings").select("*").is("deleted_at", null);
+      const [sum, fresh, due, month] = await Promise.all([
         rpc("admin_summary"),
-        client.from("admin_bookings").select("*").eq("status", "new").order("created_at", { ascending: false }).limit(5),
+        live().eq("status", "new").order("created_at", { ascending: false }).limit(5),
+        live().eq("preferred_date", day).in("status", ["new", "confirmed"]).order("created_at", { ascending: true }).limit(20),
+        client.from("admin_bookings").select("source,services").is("deleted_at", null).gte("created_at", since).limit(1000),
       ]);
-      const latest = check(fresh);
+      const latest = check(fresh), coming = check(due).sort((x, y) => slotHour(x) - slotHour(y)), recent = check(month);
       if (!owner || generation !== epoch) return;
       refreshCount(generation, sum);
-      const tiles = [
-        ["New bookings", sum.new_bookings, "bookings:new", "orange", "Reply now →"],
-        ["Cars in workshop", sum.active_jobs, "jobs:", "", ""],
-        ["Collected today", moneyShort(sum.collected_today), "payments:", "", ""],
-        ["Bills unpaid", moneyShort(sum.outstanding), "invoices:issued", Number(sum.outstanding) > 0 ? "orange" : "", ""],
-      ];
-      content.innerHTML = `<div class="page-head home-head"><div><h1>${greeting()}</h1><p>${e(new Date().toLocaleDateString(locale(), { weekday: "long", day: "numeric", month: "long", timeZone: "Asia/Kolkata" }))}</p></div></div><div class="stats">${tiles
-        .map(([label, value, go, cls, hint]) => `<button type="button" class="stat ${cls}" data-go="${go}"><span class="label">${label}</span><strong>${e(value)}</strong>${hint && Number(value) ? `<span class="hint">${hint}</span>` : ""}</button>`)
-        .join("")}</div><p class="small muted month-line"><span>This month</span> ${e(moneyShort(sum.collected_month))} · <span>Customers</span> ${e(sum.customers)}</p><div class="quick-links">${btn("+ Booking", "new:bookings", "primary")}${btn("+ Customer", "new:customers")}${btn("+ Job card", "new:jobs")}${btn("+ Bill", "new:invoices")}</div><div class="sec-head"><h2>New bookings</h2>${latest.length ? `<button type="button" class="linkish" data-go="bookings:new">See all</button>` : ""}</div><div class="cards">${latest.length ? latest.map(bookingCard).join("") : `<div class="empty"><strong>No new bookings.</strong>You're all caught up. New website bookings appear here.</div>`}</div>`;
+      content.innerHTML = homeHtml(sum, latest, coming, recent);
       content.querySelectorAll("[data-go]").forEach((b) => (b.onclick = () => {
         const [to, f] = b.dataset.go.split(":");
+        if (to === "today") return content.querySelector("#today-panel").scrollIntoView({ block: "center" });
         screen = to; filter = f || ""; page = 0; search = ""; render();
       }));
     } else if (screen === "settings") {
@@ -392,6 +427,8 @@ async function listPage(content, generation) {
     .select("*", { count: "exact" })
     .order("created_at", { ascending: false })
     .range(page * take, page * take + take - 1);
+  if (screen === "bookings")
+    query = filter === "deleted" ? query.not("deleted_at", "is", null) : query.is("deleted_at", null);
   if (search)
     query = query.ilike(
       "search_text",
@@ -405,7 +442,7 @@ async function listPage(content, generation) {
         filter === "active"
           ? query.is("voided_at", null)
           : query.not("voided_at", "is", null);
-    else query = query.eq("status", filter);
+    else if (filter !== "deleted") query = query.eq("status", filter);
   }
   const result = await query;
   check(result);
@@ -426,7 +463,9 @@ async function listPage(content, generation) {
           ]
         : screen === "invoices"
           ? ["draft", "issued", "void"]
-          : statuses[screen];
+          : screen === "bookings"
+            ? [...statuses.bookings, ["deleted", "Deleted"]]
+            : statuses[screen];
   const descriptions = {
     customers: "Contact details, vehicles and service history.",
     bookings: "Website bookings and the ones you add from calls or WhatsApp.",
@@ -455,6 +494,9 @@ async function listPage(content, generation) {
     }, 450);
   };
   content.querySelectorAll("[data-filter]").forEach((b) => (b.onclick = () => { filter = b.dataset.filter; page = 0; render(); }));
+  // Phones scroll the filters sideways: keep the chosen one in view.
+  const chips = content.querySelector(".chips"), on = chips.querySelector(".chip.on");
+  if (on) chips.scrollLeft = on.offsetLeft - chips.offsetLeft - (chips.clientWidth - on.offsetWidth) / 2;
   if (refocusSearch) { refocusSearch = false; box.focus(); box.setSelectionRange(box.value.length, box.value.length); }
 }
 function tableHtml() {
@@ -473,13 +515,13 @@ function tableHtml() {
         cells = [`<strong>${e(r.name)}</strong>`, e(r.mobile), e(r.vehicle_count), badge(r.archived ? "archived" : "active"), btn("Open", open)];
       }
       if (screen === "bookings") {
-        open = `booking:${r.id}`;
+        open = r.deleted_at ? "" : `booking:${r.id}`;
         cells = [
           `<strong>${e(r.reference)}</strong><span class="sub">${e(statusLabel(r.source))}</span>`,
           `<strong>${e(r.name)}</strong><span class="sub"><span>${e(r.mobile)}</span> · <span>${e(carOf(r))}</span></span>`,
           `${r.preferred_date ? `<span>${e(fmtDate(r.preferred_date))}</span>` : "<span>To confirm</span>"}<span class="sub">${e(r.preferred_time)}</span>`,
-          badge(r.status, "bookings"),
-          btn("Open", open),
+          badge(r.deleted_at ? "deleted" : r.status, "bookings"),
+          `<div class="row-acts">${r.deleted_at ? trashActs(r) : btn("Open", open) + deleteBtn(r)}</div>`,
         ];
       }
       if (screen === "jobs") {
@@ -502,11 +544,13 @@ function tableHtml() {
     })
     .join("")}</tbody></table>`;
 }
+const deleteBtn = (r) => `<button type="button" class="btn icon-btn danger" data-action="delete-booking:${e(r.id)}" aria-label="Delete booking" title="Delete booking">${icon("trash")}</button>`;
+const trashActs = (r) => btn("Restore", `restore-booking:${r.id}`, "primary") + btn("Delete for good", `purge-booking:${r.id}`, "danger");
 // Phone cards: the facts the owner needs, plus Call / WhatsApp / Open.
 function bookingCard(r) {
   const when = r.preferred_date ? `${fmtDate(r.preferred_date)}${r.preferred_time ? " · " + r.preferred_time : ""}` : "";
   const wa = `Namaste ${r.name}, this is ${workshopName()} about your booking ${r.reference}${carOf(r) ? " for your " + carOf(r) : ""}.`;
-  return `<article class="rcard" data-open="booking:${e(r.id)}"><div class="rc-top"><strong class="rc-name">${e(r.name)}</strong>${badge(r.status, "bookings")}</div><p class="rc-meta"><span>${e(carOf(r))}</span>${(r.services || []).length ? " · " + list(r.services) : ""}</p><p class="rc-sub">${when ? whenHtml(r.preferred_date, r.preferred_time) : "<span>Day not chosen</span>"} · <span>${e(statusLabel(r.source))}</span></p>${r.pickup ? `<p class="rc-tag"><span>Pickup</span> · ${e(areaOf(r))}</p>` : ""}${r.estimate_text ? `<p class="rc-est"><span>Customer saw</span> ${e(r.estimate_text)}</p>` : ""}${contactBtns(r.mobile, wa, btn("Open", `booking:${r.id}`, "primary"))}</article>`;
+  return `<article class="rcard" ${r.deleted_at ? "" : `data-open="booking:${e(r.id)}"`}><div class="rc-top"><strong class="rc-name">${e(r.name)}</strong>${badge(r.deleted_at ? "deleted" : r.status, "bookings")}${r.deleted_at ? "" : deleteBtn(r)}</div><p class="rc-meta"><span>${e(carOf(r))}</span>${(r.services || []).length ? " · " + list(r.services) : ""}</p><p class="rc-sub">${when ? whenHtml(r.preferred_date, r.preferred_time) : "<span>Day not chosen</span>"} · <span>${e(statusLabel(r.source))}</span></p>${r.pickup ? `<p class="rc-tag"><span>Pickup</span> · ${e(areaOf(r))}</p>` : ""}${r.estimate_text ? `<p class="rc-est"><span>Customer saw</span> ${e(r.estimate_text)}</p>` : ""}${r.deleted_at ? `<div class="card-acts two">${trashActs(r)}</div>` : contactBtns(r.mobile, wa, btn("Open", `booking:${r.id}`, "primary"))}</article>`;
 }
 function cardFor(r) {
   if (screen === "bookings") return bookingCard(r);
@@ -540,6 +584,9 @@ async function action(value) {
       }[id]();
     if (kind === "customer") return await customerDetail(id);
     if (kind === "booking") return await bookingDetail(id);
+    if (kind === "delete-booking") return deleteBooking(await select("admin_bookings", id));
+    if (kind === "restore-booking") return await restoreBooking(id);
+    if (kind === "purge-booking") return purgeBooking(await select("admin_bookings", id));
     if (kind === "job") return await jobDetail(id);
     if (kind === "invoice") return await invoiceDetail(id);
     if (kind === "reverse")
@@ -652,6 +699,51 @@ async function setBookingStatus(b, status) {
   await render();
   await bookingDetail(b.id);
 }
+const bookingLine = (b) => `<p class="ask-line"><strong>${e(b.name)}</strong><br><span>${e(carOf(b))}</span> · <span>${e(b.reference)}</span></p>`;
+function askModal(title, body, yes, run) {
+  modal(title, `${body}${errorBox}<div class="form-actions"><button type="button" class="btn" data-keep>Keep booking</button><button type="button" class="btn danger solid" data-yes>${e(yes)}</button></div>`);
+  dialog.querySelector("[data-keep]").onclick = () => dialog.close();
+  dialog.querySelector("[data-keep]").focus();
+  const go = dialog.querySelector("[data-yes]");
+  go.onclick = async () => {
+    const generation = epoch;
+    go.disabled = true;
+    try {
+      await run();
+      if (!owner || generation !== epoch) return;
+      dialog.close();
+      await render();
+    } catch (err) {
+      if (!owner || generation !== epoch) return;
+      dialog.querySelector(".form-error").textContent = message(err);
+      go.disabled = false;
+    }
+  };
+}
+function deleteBooking(b) {
+  if (!owner) return;
+  if (b.job_id) return toast("This booking has a job card, so it cannot be deleted. Cancel it instead.");
+  askModal("Delete this booking?", `${bookingLine(b)}<p>It moves to Deleted. You can restore it from there.</p>`, "Delete", async () => {
+    await rpc("delete_booking", { p_id: b.id, p_version: b.version });
+    if (owner) toast("Booking deleted.", () => restoreBooking(b.id));
+  });
+}
+async function restoreBooking(id) {
+  if (!owner) return;
+  try {
+    await rpc("restore_booking", { p_id: id });
+    if (!owner) return;
+    toast("Booking restored.");
+    await render();
+  } catch (err) { if (owner) toast(message(err)); }
+}
+function purgeBooking(b) {
+  if (!owner) return;
+  askModal("Delete for good?", `${bookingLine(b)}<div class="error">This removes the customer's booking details permanently. It cannot be undone.</div>`, "Delete for good", async () => {
+    await rpc("purge_booking", { p_id: b.id });
+    if (owner) toast("Booking removed for good.");
+  });
+}
 async function bookingDetail(id) {
   const generation = epoch,
     b = await select("admin_bookings", id);
@@ -663,10 +755,14 @@ async function bookingDetail(id) {
   const carLine = [car, statusLabel(b.fuel), b.year, b.registration].filter(Boolean).map((x) => `<span>${e(x)}</span>`).join(" · ");
   modal(
     b.name,
-    `<p class="small muted detail-sub"><span>${e(b.reference)}</span> · <span>${e(statusLabel(b.source))}</span> · <span>${e(fmtWhen(b.created_at))}</span></p><div class="big-acts"><a class="btn" href="${telLink(b.mobile)}">${icon("call")}<span>Call</span></a><a class="btn wa" target="_blank" rel="noopener noreferrer" href="${waLink(b.mobile, wa)}">${icon("wa")}<span>WhatsApp</span></a>${map ? `<a class="btn" target="_blank" rel="noopener noreferrer" href="${e(map)}">${icon("map")}<span>Map</span></a>` : ""}</div><dl class="kv"><dt>Status</dt><dd>${badge(b.status, "bookings")}</dd><dt>Mobile</dt><dd>${e(b.mobile)}</dd><dt>Car</dt><dd>${carLine || "<span>To confirm</span>"}</dd><dt>Needs</dt><dd>${list(b.services) || "<span>To confirm</span>"}</dd>${b.estimate_text ? `<dt>Estimate</dt><dd class="est">${e(b.estimate_text)} <small>(shown to the customer — confirm before work)</small></dd>` : ""}<dt>When</dt><dd>${b.preferred_date || b.preferred_time ? whenHtml(b.preferred_date, b.preferred_time) : "<span>Day not chosen</span>"}</dd><dt>Pickup</dt><dd>${b.pickup ? `${e(b.address)}${b.pin ? ", " + e(b.pin) : ""}${map ? `<br><a class="maplink" target="_blank" rel="noopener noreferrer" href="${e(map)}">${icon("map")}<span>${MAP_RE.test(b.notes || "") ? "Open exact spot in Google Maps" : "Open in Google Maps"}</span></a>` : ""}` : "<span>Customer drops the car at the garage</span>"}</dd></dl>${notes ? `<h3 class="detail-title">Customer's notes</h3><div class="notes-box">${e(notes)}</div>` : ""}${b.status === "cancelled" ? `<div class="error">This booking is cancelled.</div>` : `<h3 class="detail-title">Progress</h3><ol class="steps">${BOOKING_FLOW.map((st, k) => `<li class="${k <= step ? "done" : ""}"><span>${e(statusLabel(st, "bookings"))}</span></li>`).join("")}</ol>`}<div class="detail-acts">${NEXT_STEP[b.status] ? btn("✓ " + NEXT_STEP[b.status], "next-step", "primary") : ""}${btn(b.job_id ? "Open job card" : "Create job card", "convert", NEXT_STEP[b.status] ? "" : "primary")}</div><div class="detail-links">${btn("Edit details", "edit", "linkish")}${["cancelled", "delivered"].includes(b.status) ? "" : btn("Cancel booking", "cancel", "linkish danger-text")}</div>${errorBox}`,
+    `<p class="small muted detail-sub"><span>${e(b.reference)}</span> · <span>${e(statusLabel(b.source))}</span> · <span>${e(fmtWhen(b.created_at))}</span></p><div class="big-acts"><a class="btn" href="${telLink(b.mobile)}">${icon("call")}<span>Call</span></a><a class="btn wa" target="_blank" rel="noopener noreferrer" href="${waLink(b.mobile, wa)}">${icon("wa")}<span>WhatsApp</span></a>${map ? `<a class="btn" target="_blank" rel="noopener noreferrer" href="${e(map)}">${icon("map")}<span>Map</span></a>` : ""}</div><dl class="kv"><dt>Status</dt><dd>${badge(b.status, "bookings")}</dd><dt>Mobile</dt><dd>${e(b.mobile)}</dd><dt>Car</dt><dd>${carLine || "<span>To confirm</span>"}</dd><dt>Needs</dt><dd>${list(b.services) || "<span>To confirm</span>"}</dd>${b.estimate_text ? `<dt>Estimate</dt><dd class="est">${e(b.estimate_text)} <small>(shown to the customer — confirm before work)</small></dd>` : ""}<dt>When</dt><dd>${b.preferred_date || b.preferred_time ? whenHtml(b.preferred_date, b.preferred_time) : "<span>Day not chosen</span>"}</dd><dt>Pickup</dt><dd>${b.pickup ? `${e(b.address)}${b.pin ? ", " + e(b.pin) : ""}${map ? `<br><a class="maplink" target="_blank" rel="noopener noreferrer" href="${e(map)}">${icon("map")}<span>${MAP_RE.test(b.notes || "") ? "Open exact spot in Google Maps" : "Open in Google Maps"}</span></a>` : ""}` : "<span>Customer drops the car at the garage</span>"}</dd></dl>${notes ? `<h3 class="detail-title">Customer's notes</h3><div class="notes-box">${e(notes)}</div>` : ""}${b.status === "cancelled" ? `<div class="error">This booking is cancelled.</div>` : `<h3 class="detail-title">Progress</h3><ol class="steps">${BOOKING_FLOW.map((st, k) => `<li class="${k <= step ? "done" : ""}"><span>${e(statusLabel(st, "bookings"))}</span></li>`).join("")}</ol>`}<div class="detail-acts">${NEXT_STEP[b.status] ? btn("✓ " + NEXT_STEP[b.status], "next-step", "primary") : ""}${btn(b.job_id ? "Open job card" : "Create job card", "convert", NEXT_STEP[b.status] ? "" : "primary")}</div><div class="detail-links">${btn("Edit details", "edit", "linkish")}${["cancelled", "delivered"].includes(b.status) ? "" : btn("Cancel booking", "cancel", "linkish danger-text")}${btn("Delete booking", "delete", "linkish danger-text")}</div>${errorBox}`,
   );
   const fail = (err, el) => { dialog.querySelector(".form-error").textContent = message(err); if (el) el.disabled = false; };
   dialog.querySelector("[data-action=edit]").onclick = () => editBooking(b);
+  dialog.querySelector("[data-action=delete]").onclick = () => {
+    if (b.job_id) return fail("This booking has a job card, so it cannot be deleted. Cancel it instead.");
+    deleteBooking(b);
+  };
   const next = dialog.querySelector("[data-action=next-step]");
   if (next) next.onclick = async () => { next.disabled = true; try { await setBookingStatus(b, BOOKING_FLOW[step + 1]); } catch (err) { fail(err, next); } };
   const cancel = dialog.querySelector("[data-action=cancel]");

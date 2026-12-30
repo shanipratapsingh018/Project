@@ -1,3 +1,9 @@
+# v2.9.8 — Owner admin: delete bookings, simpler Home
+
+- **Delete:** a bin button on every booking (Home, Bookings, details). It asks first, shows Undo, and moves the booking to a "Deleted" filter, where it can be restored or removed for good. Bookings with a job card cannot be deleted.
+- **Home:** new bookings come straight after four numbers; today's cars, money received, and the last 30 days' booking sources and most asked-for work are below. "+ Customer" and "+ Job card" stay on their own pages.
+- **Database:** run `supabase/migrations/202612300001_booking_trash.sql` once in the Supabase SQL Editor BEFORE publishing this page. The earlier page keeps working after it.
+
 # v2.9.7 — Google reviews, visitor statistics, old demo text removed
 
 - **Reviews:** the 5 reviews on our own Google listing (22 Dec 2026) are shown word for word with the reviewer's name. The rating line now says 5 reviews (was 7, from 15 Nov). The homepage shows the first 3, the Reviews page shows all.

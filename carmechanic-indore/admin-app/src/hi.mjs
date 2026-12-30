@@ -14,6 +14,16 @@ export const HI = {
   "Bills unpaid": "बाकी बिल", "Reply now →": "अभी जवाब दें →", "This month": "इस महीने",
   "+ Booking": "+ बुकिंग", "+ Customer": "+ ग्राहक", "+ Job card": "+ जॉब कार्ड", "+ Bill": "+ बिल", "See all": "सभी देखें",
   "No new bookings.": "कोई नई बुकिंग नहीं।", "You're all caught up. New website bookings appear here.": "सब काम पूरा। वेबसाइट की नई बुकिंग यहाँ दिखेंगी।",
+  "Coming today": "आज आने वाली गाड़ियाँ", "Time not chosen": "समय नहीं चुना", "No car is booked for today.": "आज के लिए कोई गाड़ी बुक नहीं है।",
+  "Money received": "मिला पैसा", "Today": "आज", "See payments": "भुगतान देखें", "Bookings in the last 30 days": "पिछले 30 दिन की बुकिंग",
+  "Where they came from": "कहाँ से आईं", "Most asked for": "सबसे ज़्यादा माँगे गए काम", "No bookings yet.": "अभी कोई बुकिंग नहीं।",
+  // Deleting a booking
+  "Delete booking": "बुकिंग डिलीट करें", "Deleted": "डिलीट की गई", "Restore": "वापस लाएँ", "Delete for good": "हमेशा के लिए हटाएँ", "Undo": "वापस लाएँ",
+  "Delete this booking?": "यह बुकिंग डिलीट करें?", "It moves to Deleted. You can restore it from there.": "यह 'डिलीट की गई' में चली जाएगी। वहाँ से वापस ला सकते हैं।",
+  "Delete": "डिलीट करें", "Keep booking": "रहने दें", "Booking deleted.": "बुकिंग डिलीट हो गई।", "Booking restored.": "बुकिंग वापस आ गई।",
+  "Delete for good?": "हमेशा के लिए हटाएँ?", "This removes the customer's booking details permanently. It cannot be undone.": "ग्राहक की बुकिंग की जानकारी हमेशा के लिए हट जाएगी। यह वापस नहीं आएगी।",
+  "Booking removed for good.": "बुकिंग हमेशा के लिए हट गई।", "This booking has a job card, so it cannot be deleted. Cancel it instead.": "इस बुकिंग का जॉब कार्ड बना है, इसलिए डिलीट नहीं होगी। इसे रद्द करें।",
+  "Restore this booking before creating a job card.": "जॉब कार्ड बनाने से पहले बुकिंग वापस लाएँ।", "Booking not found": "बुकिंग नहीं मिली",
   // Lists
   "Website bookings and the ones you add from calls or WhatsApp.": "वेबसाइट की बुकिंग और कॉल या व्हाट्सऐप से जोड़ी गई बुकिंग।",
   "Contact details, vehicles and service history.": "संपर्क, गाड़ियाँ और सर्विस का इतिहास।",

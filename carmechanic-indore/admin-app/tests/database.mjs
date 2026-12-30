@@ -347,6 +347,49 @@ ok(
   await as("select invoice_name from public.garage_profile where id"),
   "Garagewala",
 );
+// Deleting bookings: owner only, reversible first, never with a job card.
+const trash = await sql(
+  `insert into public.bookings(name,mobile,model) values('Delete me','9000000009','Test car') returning id`,
+);
+const summaryNew = () => as("select public.admin_summary()->>'new_bookings'");
+const before = Number(await summaryNew());
+const bookingVersion = () =>
+  as(`select version from public.bookings where id='${trash}'`);
+await denied(
+  as(`select public.delete_booking('${trash}',1)`, other),
+  /Owner access/,
+);
+await denied(
+  sql(`set role anon; select public.delete_booking('${trash}',1)`),
+  /permission denied/,
+);
+await denied(as(`select public.purge_booking('${trash}')`), /before removing/);
+await denied(as(`select public.delete_booking('${trash}',99)`), /Record changed/);
+await as(`select public.delete_booking('${trash}',${await bookingVersion()})`);
+ok(Number(await summaryNew()), before - 1);
+await denied(as(`select public.booking_to_job('${trash}')`), /Restore this booking/);
+await denied(as(`select public.purge_booking('${trash}')`, other), /Owner access/);
+await as(`select public.restore_booking('${trash}')`);
+ok(Number(await summaryNew()), before);
+await as(`select public.delete_booking('${trash}',${await bookingVersion()})`);
+await as(`select public.purge_booking('${trash}')`);
+ok(await as(`select count(*) from public.bookings where id='${trash}'`), "0");
+ok(
+  await as(
+    `select count(*) from public.audit_events where entity_id='${trash}' and details::text ~ 'Delete me|9000000009'`,
+  ),
+  "0",
+);
+await denied(
+  as(
+    `select public.delete_booking('${bid}',(select version from public.bookings where id='${bid}'))`,
+  ),
+  /has a job card/,
+);
+await denied(
+  as(`delete from public.bookings where id='${bid}'`),
+  /permission denied/,
+);
 console.log(
   `${checks} database checks passed: owner isolation, private files, invoices, payment races, booking replay and limits.`,
 );
