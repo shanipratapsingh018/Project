@@ -151,7 +151,7 @@ small {
   overflow: hidden;
 }
 .auth-brand:after {
-  content: "GW";
+  content: "CRW";
   position: absolute;
   bottom: -3rem;
   right: -1rem;
@@ -1026,7 +1026,7 @@ tr[data-open]:hover td { background: #fffaf5; }
 .card-acts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .45rem; margin-top: .7rem; }
 .card-acts.one { grid-template-columns: 1fr; }
 .card-acts .btn { min-height: 40px; padding: .5rem .4rem; font-size: .82rem; gap: .35rem; }
-.home-head + .stats + .month-line + .quick-links + .sec-head + .cards { grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); }
+.home-cards { grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); }
 /* Booking details */
 .detail-sub { margin: 0 0 .8rem; }
 .big-acts { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: .5rem; margin-bottom: 1rem; }
@@ -1084,11 +1084,59 @@ tr[data-open]:hover td { background: #fffaf5; }
   .stat strong { font-size: 1.45rem; margin-top: .3rem; }
   .quick-links { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; }
   .quick-links button { font-size: .85rem; padding: .7rem; }
-  .home-head + .stats + .month-line + .quick-links + .sec-head + .cards { grid-template-columns: 1fr; }
+  .home-cards { grid-template-columns: 1fr; }
   dialog, dialog.wide { width: 100%; max-width: 100%; height: 100dvh; max-height: 100dvh; margin: 0; border: 0; border-radius: 0; }
   .dialog-head { position: sticky; top: 0; z-index: 2; background: #fff; }
   .kv { grid-template-columns: 84px minmax(0, 1fr); padding: .8rem; font-size: .88rem; }
   .steps li { font-size: .62rem; }
+}
+
+/* Home: brand band, today's cars, money and booking sources */
+.hero { display: flex; align-items: center; gap: 1rem; background: var(--ink); color: #fff; border-radius: 18px; border-bottom: 4px solid var(--orange); padding: 1.2rem 1.5rem; }
+.hero img { width: 62px; height: 62px; object-fit: contain; }
+.hero h1 { margin: 0; font-size: clamp(1.4rem, 3vw, 2rem); }
+.hero p { margin: .15rem 0 0; color: #c3cfcd; font-size: .9rem; }
+.hero-acts { margin-left: auto; display: flex; gap: .6rem; }
+.hero-acts .btn { min-height: 46px; }
+.hero-acts .btn.dark { border-color: #51646b; }
+.stats .stat { display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-start; }
+.home-panels { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; margin-top: 1.5rem; align-items: start; }
+.home-panels .panel { margin: 0; }
+.home-panels h3 { margin: 1rem 0 .5rem; font-size: .8rem; color: var(--muted); }
+.today { list-style: none; margin: 0; padding: 0; }
+.today li { display: flex; align-items: center; gap: .6rem; padding: .6rem 0; border-top: 1px solid var(--line); cursor: pointer; }
+.today li:first-child { border-top: 0; }
+.today li > div { flex: 1; min-width: 0; }
+.today .linkish { color: var(--ink); text-decoration: none; text-align: left; font-size: .95rem; overflow-wrap: anywhere; }
+.today small { display: block; }
+.money { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: .8rem; }
+.money span { color: var(--muted); font-size: .8rem; }
+.money strong { display: block; font-size: 1.4rem; letter-spacing: -.03em; overflow-wrap: anywhere; }
+.big-num { margin: 0; font-size: 2rem; font-weight: 800; line-height: 1.1; }
+.bars { list-style: none; margin: 0; padding: 0; display: grid; gap: .45rem; font-size: .84rem; }
+.bars li { display: grid; grid-template-columns: minmax(0, 8.5rem) 1fr 1.6rem; gap: .6rem; align-items: center; }
+.bars i { height: 9px; border-radius: 5px; background: #eeeeea; }
+.bars b { display: block; height: 100%; border-radius: 5px; background: var(--orange); }
+.bars em { font-style: normal; font-weight: 750; text-align: right; }
+/* Deleting a booking */
+.icon-btn { width: 40px; min-height: 40px; padding: 0; flex: none; }
+.rc-top .rc-name { margin-right: auto; }
+.row-acts { display: flex; gap: .4rem; }
+td .icon-btn { width: 34px; padding: 0; }
+.tag.deleted { background: #ececea; color: #4d5a5d; }
+.card-acts.two { grid-template-columns: 1fr 1fr; }
+.btn.danger.solid { background: #aa302c; border-color: #aa302c; color: #fff; }
+.btn.danger.solid:hover { background: #8c2521; }
+.ask-line { font-size: 1rem; }
+#toast button { margin-left: 1rem; border: 0; border-radius: 8px; background: var(--orange); color: #17252a; font-weight: 800; padding: .5rem .9rem; min-height: 40px; }
+@media (max-width: 1100px) { .home-panels { grid-template-columns: 1fr; } }
+@media (max-width: 700px) {
+  .hero { padding: .9rem 1rem; gap: .7rem; border-radius: 14px; flex-wrap: wrap; }
+  .hero img { display: none; }
+  .hero-acts { width: 100%; }
+  .hero-acts .btn { flex: 1; }
+  .icon-btn { width: 44px; min-height: 44px; }
+  #toast { bottom: calc(84px + env(safe-area-inset-bottom)); width: max-content; }
 }
 
 /* iPhone zooms into any field with text under 16px; keep form text at 16px on phones. */
