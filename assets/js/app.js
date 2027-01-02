@@ -615,7 +615,20 @@
     $$("[data-rate-table]").forEach((el) => {
       el.innerHTML = PT.rateTable(C, PR, el.getAttribute("data-rate-table").split(",")) + PT.footnote(C);
     });
-    $$("[data-price-list]").forEach((el) => { el.innerHTML = PT.priceList(C, PR); });
+    // The build already put this table in the page. It sits in a closed panel, so refresh it only when first used.
+    $$("[data-price-list]").forEach((el) => {
+      let done = false;
+      const fill = () => {
+        if (done) return;
+        done = true; el.innerHTML = PT.priceList(C, PR);
+        const explorer = el.closest("[data-service-explorer]");
+        if (explorer && explorer.cmiFilter) explorer.cmiFilter();   // keep the customer's search and category
+      };
+      const panel = el.closest("details");
+      if (!panel || panel.open) return fill();
+      panel.addEventListener("toggle", fill);
+      ["pointerdown", "keydown", "click"].forEach((type) => $("summary", panel).addEventListener(type, fill, { once: true }));
+    });
     $$("[data-from-price]").forEach((el) => { const v = PT.fromPrice(C, PR, el.getAttribute("data-from-price").split(",")); if (v) el.textContent = "From " + v; });
   }
 
@@ -658,6 +671,7 @@
     search.addEventListener("input", update); car.addEventListener("change", update);
     $("[data-clear-services]", root).addEventListener("click", () => { search.value = ""; filters[0].click(); search.focus(); });
     $("[data-explorer-tools]", root).hidden = false;
+    root.cmiFilter = update;
     update();
   }
 
@@ -788,8 +802,7 @@
       e.preventDefault();
       go(e.key === "Home" ? 0 : e.key === "End" ? slides.length - 1 : active + (e.key === "ArrowRight" ? 1 : -1));
     });
-    if (typeof ResizeObserver !== "undefined") new ResizeObserver(() => go(active)).observe(track);
-    update();
+    if (typeof ResizeObserver !== "undefined") new ResizeObserver(() => { if (active) go(active); }).observe(track); // slide 1 needs no measuring on load
   }
 
   /* ---------- Quick booking form on service pages ---------- */
