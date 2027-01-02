@@ -7,8 +7,9 @@
   // Round to the step, half away from zero, after removing float noise (matches the Excel workbook).
   function roundTo(n, step) { return Math.floor(Math.round(n * 100) / 100 / step + 0.5) * step; }
 
+  const INR = new Intl.NumberFormat("en-IN"); // one shared formatter: creating it per price is slow on phones
   function formatINR(n) {
-    return "₹" + Math.round(n).toLocaleString("en-IN");
+    return "₹" + INR.format(Math.round(n));
   }
 
   function formatRange(r) {

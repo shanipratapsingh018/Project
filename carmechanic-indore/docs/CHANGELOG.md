@@ -1,3 +1,11 @@
+# v2.9.9 — Demo visuals label, Hindi booking messages, small speed fixes
+
+- **Sample pictures:** every sample before/after pair, the homepage slider, service page pictures and the About picture show a visible "Demo visuals" label ("डेमो विज़ुअल" in Hindi), and before/after alt text says so. Gallery items with `kind: "real"` do not get it.
+- **Hindi:** the two booking messages for "offline" and "not confirmed" were partly English because the Hindi list had old wording; fixed. The calculator page heading is translated.
+- **Contrast:** the small orange label on dark page headers uses the lighter orange (2.9:1 before).
+- **Speed:** the background logo is preloaded where it is the largest item; the homepage slider no longer measures the page on load; prices share one number formatter; the closed "Compare prices" table is refreshed when first opened. No price, form, URL or booking change.
+- New browser tests: `npm run test:phase1`.
+
 # v2.9.8 — Owner admin: delete bookings, simpler Home
 
 - **Delete:** a bin button on every booking (Home, Bookings, details). It asks first, shows Undo, and moves the booking to a "Deleted" filter, where it can be restored or removed for good. Bookings with a job card cannot be deleted.
