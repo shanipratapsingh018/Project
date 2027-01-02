@@ -1,6 +1,6 @@
-# v2.9.9 — Plain service pictures, Hindi booking messages, small speed fixes
+# v2.9.9 — No demo label, Hindi booking messages, small speed fixes
 
-- **Sample pictures:** no "Demo visuals" label anywhere (also removed from the car wash page). Sample before/after pairs are shown as one plain service picture with the service name, without "Before"/"After" or "Our work". Gallery items with `kind: "real"` still show a Before/After pair.
+- **Pictures:** unchanged, at the owner's request, and the "Demo visuals" note is removed from the car wash page. The small heading above the homepage gallery says "What we do" instead of "Our work".
 - **Hindi:** the two booking messages for "offline" and "not confirmed" were partly English because the Hindi list had old wording; fixed. The calculator page heading is translated.
 - **Contrast:** the small orange label on dark page headers uses the lighter orange (2.9:1 before).
 - **Speed:** the background logo is preloaded where it is the largest item; the homepage slider no longer measures the page on load; prices share one number formatter; the closed "Compare prices" table is refreshed when first opened. No price, form, URL or booking change.

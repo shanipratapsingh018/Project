@@ -439,14 +439,6 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--s
 /* Service page photo + quick booking */
 .page-photo { margin: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; min-width: 0; max-width: 100%; }
 .page-photo .ba-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 0; overflow: hidden; }
-.ba-solo { width: 100%; max-width: var(--photo-width, 100%); border-radius: var(--r-sm); }
-.ba-solo img { object-fit: cover; }
-.ba-card .ba-solo { justify-self: center; }
-@media (min-width: 1100px) {
-  .ba-card:has(> .ba-solo) { grid-template-columns: 220px minmax(0, 1fr); column-gap: 20px; grid-template-rows: auto auto 1fr; }
-  .ba-card > .ba-solo { grid-column: 1; grid-row: 1 / span 3; align-self: start; }
-  .ba-card:has(> .ba-solo) > :not(.ba-solo) { grid-column: 2; }
-}
 .page-photo > figcaption { font-size: .85rem; color: var(--ink-2); }
 .qb { display: grid; gap: 14px; }
 .qb .check-row label { font-weight: 500; }

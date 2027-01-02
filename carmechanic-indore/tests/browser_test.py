@@ -244,18 +244,20 @@ with sync_playwright() as p:
     check(pg.locator("#reviews .review").count() == 3 and pg.locator("#reviews .tag--demo").count() == 0, "Homepage shows 3 Google reviews and no sample testimonials")
     check("22 Dec 2026" in pg.inner_text("#reviews [data-review-summary]") and pg.locator("#reviews .review-empty").count() == 0, "Rating line says when the Google listing was checked")
     check(pg.get_attribute("#reviews [data-share-review]", "href") == "reviews.html#write-review", "Website reviews link to the customer feedback form")
-    check(pg.locator("#before-after .ba-card").count() == 4, "Homepage shows 4-card service preview")
+    check(pg.locator("#before-after .ba-card").count() == 4, "Homepage shows 4-card Before & After preview")
 
     # Gallery page: 10 cards, labels, filters, swipe on mobile
     pg.goto(BASE + "gallery.html"); pg.wait_for_load_state("networkidle")
     n = pg.locator(".ba-card").count()
     check(n == 19 and pg.locator(".ba-note").count() == 0 and pg.locator(".ba-card [data-call-now]").count() == 19, "Service gallery has 19 cards with Call Now and no image disclaimers")
-    check(pg.locator(".ba-card .ba-solo img").count() == 19 and pg.locator(".ba-label").count() == 0, "Every sample card has one plain picture and no Before/After claim")
+    check(pg.locator(".ba-label--before").count() == 19 and pg.locator(".ba-label--after").count() == 19, "Every card has a Before and an After image")
     pg.click('[data-filter="body"]')
     vis = pg.eval_on_selector_all(".ba-card", "els => els.filter(e => !e.hidden).length")
     vis_px = pg.eval_on_selector_all(".ba-card", "els => els.filter(e => e.offsetHeight > 0).length")
     check(vis == 5 and vis_px == 5, f"Gallery filter 'Bodywork & lights' shows 5 cards (got {vis})")
     pg.click('[data-filter="all"]')
+    sw = pg.evaluate("(() => { const p = document.querySelector('.ba-pair'); return p.scrollWidth > p.clientWidth * 1.5; })()")
+    check(sw, "On mobile, before/after pair is a swipeable slider")
     pg.locator(".ba-card").first.screenshot(path=f"{SHOTS}/gallery-card-mobile.png")
     pg.click('.ba-card >> nth=0 >> [data-book-similar]')
     pg.wait_for_load_state("networkidle")
@@ -319,7 +321,7 @@ with sync_playwright() as p:
     for i in range(pg.locator(".ba-shot img").count()): pg.locator(".ba-shot img").nth(i).scroll_into_view_if_needed()
     pg.wait_for_timeout(400)
     broken = pg.eval_on_selector_all(".ba-shot img", "els => els.filter(e => !(e.complete && e.naturalWidth > 0)).map(e => e.src)")
-    check(not broken and pg.locator(".ba-shot img").count() == 19, f"All 19 gallery images load {broken[:2]}")
+    check(not broken and pg.locator(".ba-shot img").count() == 38, f"All 38 gallery images load {broken[:2]}")
 
     # Bundled illustrations work without third-party image servers.
     import io

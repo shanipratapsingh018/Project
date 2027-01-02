@@ -358,11 +358,8 @@ if (C.pages && C.pages.accidentRepair) SERVICE_PAGES.push(
 // Emergency/breakdown page intentionally not generated: only add it once the workshop confirms it offers emergency repair.
 
 const galItem = (id) => GALLERY.items.find((g) => g.id === id);
-// Sample pictures are not customer jobs: one plain service picture, never a Before/After pair (that is for kind: "real").
-const samplePhoto = (it, eager = false) => `<div class="ba-shot ba-solo" style="--photo-width:${it.after.width}px"><img src="${esc(it.after.src)}" alt="Illustrative example: ${esc(it.after.alt.replace(/^After: (the same )?/, ""))}" width="${it.after.width}" height="${it.after.height}"${eager ? "" : ' loading="lazy"'} decoding="async"></div>`;
 function baStatic(it, eager = false) {
   const photoWidth = Math.min(it.before.width || 600, it.after.width || 600);
-  if (it.kind !== "real") return samplePhoto(it, eager);
   const f = (img, label) => `<figure class="ba-shot"><img src="${img.src}" alt="${esc(img.alt)}" width="${img.width}" height="${img.height}"${eager ? "" : ' loading="lazy"'} decoding="async"><figcaption class="ba-label ba-label--${label.toLowerCase()}">${label}</figcaption></figure>`;
   return `<div class="ba-pair" style="--photo-width:${photoWidth}px;--comparison-width:${photoWidth * 2 + 8}px">${f(it.before, "Before")}${f(it.after, "After")}</div>`;
 }
@@ -1177,10 +1174,9 @@ function galleryCard(it, eager = false) {
   const svcName = svc[it.serviceId] ? svc[it.serviceId].name : it.category;
   const facts = [it.vehicle && ["Vehicle", it.vehicle], it.duration && ["Time taken", it.duration], it.price && ["Price", it.price]].filter(Boolean);
   return `<article class="ba-card" data-group="${esc(it.group)}" id="ba-${esc(it.id)}">
-      ${it.kind === "real" ? `<div class="ba-head"><span class="eyebrow">${esc(it.category)}</span><h3>${esc(it.title)}</h3></div>
+      <div class="ba-head"><span class="eyebrow">${esc(it.category)}</span><h3>${esc(it.title)}</h3></div>
       <div class="ba-pair" style="--photo-width:${photoWidth}px;--comparison-width:${photoWidth * 2 + 8}px" tabindex="0" aria-label="Before and after images, swipe to compare">${baFigure(it.before, "Before", eager)}${baFigure(it.after, "After", eager)}</div>
-      <div class="ba-dots" aria-hidden="true"><span class="on"></span><span></span><em>Swipe to see after →</em></div>` : `<div class="ba-head"><h3>${esc(it.category)}</h3></div>
-      ${samplePhoto(it, eager)}`}
+      <div class="ba-dots" aria-hidden="true"><span class="on"></span><span></span><em>Swipe to see after →</em></div>
       <p class="ba-desc">${esc(it.description)}</p>
       ${facts.length ? `<dl class="ba-facts">${facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>` : ""}
       <div class="ba-actions">
@@ -1197,11 +1193,11 @@ function galleryPage() {
   const body = `
 <section class="page-hero"><div class="wrap"><p class="crumbs"><a href="index.html">Home</a> / Service Gallery</p><span class="eyebrow">Gallery</span><h1>${esc(GALLERY.title)}</h1><p>${esc(GALLERY.subtitle)}</p><div class="hero-ctas"><a class="btn" href="tel:${B.phoneE164}" data-tel data-call-now>${ic("phone")}Call Now</a><a class="btn btn--wa" data-wa="general" href="https://wa.me/${B.whatsapp}">${ic("wa")}WhatsApp us</a></div></div></section>
 <section class="band"><div class="wrap">
-  <h2 class="sr-only">Service photos</h2>
+  <h2 class="sr-only">Service photo comparisons</h2>
   <div class="filters" data-gallery-filters="#ba-all" role="toolbar" aria-label="Filter by category">${galleryFilters()}</div>
   <div class="ba-grid" id="ba-all">${galleryCards(galleryItems(), 2)}</div>
 </div></section>
-${ctaBand("Need one of these services?")}`;
+${ctaBand("Want a result like this for your car?")}`;
   return layout({ file: "gallery.html", title: "Service Gallery | Car Repair Wala", desc: "Explore car servicing, denting, painting, cleaning, suspension and mechanical repairs in the Car Repair Wala service gallery.", body, navKey: "gallery.html" });
 }
 
