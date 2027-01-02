@@ -47,13 +47,11 @@ const shareTitle = (t) => { const tag = " | " + B.name, rest = t.replace(tag, ""
 // (an illustration) or hides itself. Captions always say it is a stock photo.
 const PH_BY = Object.fromEntries(PHOTOS.photos.map((p) => [p.id, p]));
 const unsplash = (p, w) => `https://images.unsplash.com/${p.unsplash}?fm=jpg&q=72&w=${w}&fit=max`;
-// Visible label on every sample picture. Real job photos (gallery kind: "real") must not carry it.
-const DEMO_TAG = `<span class="demo-tag">Demo visuals</span>`;
 function photo(id, { cls = "", sizes = "(max-width: 900px) 100vw, 50vw", eager = false, fallback = "", credit = true, alt } = {}) {
   const p = PH_BY[id];
   if (!p) throw new Error("Unknown photo " + id);
   if (p.generated) {
-    return `<figure class="photo ${cls}" data-photo-id="${id}"><img src="assets/img/photos/car-repair-wala-workshop-800.webp" srcset="assets/img/photos/car-repair-wala-workshop-800.webp 800w, assets/img/photos/car-repair-wala-workshop-1600.webp 1600w" sizes="${sizes}" alt="${esc(p.alt)}" width="1672" height="941" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async">${DEMO_TAG}</figure>`;
+    return `<figure class="photo ${cls}" data-photo-id="${id}"><img src="assets/img/photos/car-repair-wala-workshop-800.webp" srcset="assets/img/photos/car-repair-wala-workshop-800.webp 800w, assets/img/photos/car-repair-wala-workshop-1600.webp 1600w" sizes="${sizes}" alt="${esc(p.alt)}" width="1672" height="941" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async"></figure>`;
   }
   const local = (w) => `assets/img/photos/${p.id}-${w}.jpg`;
   if (!existsSync(join(ROOT, local(800))) || !existsSync(join(ROOT, local(1600)))) {
@@ -64,7 +62,7 @@ function photo(id, { cls = "", sizes = "(max-width: 900px) 100vw, 50vw", eager =
       "foam-wash": "engine-cleaning-service", "accident-damage": "dent-repair"
     };
     const src = samples[id] ? `assets/img/gallery/samples/${samples[id]}-after.jpg` : "assets/img/hero-workshop.svg";
-    return `<figure class="photo ${cls}" data-photo-id="${id}"><img src="${src}" alt="Illustrative example: ${esc(p.alt)}" width="1600" height="1067" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async">${DEMO_TAG}</figure>`;
+    return `<figure class="photo ${cls}" data-photo-id="${id}"><img src="${src}" alt="Illustrative example: ${esc(p.alt)}" width="1600" height="1067" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async"></figure>`;
   }
   const img = `<img src="${local(800)}" srcset="${local(800)} 800w, ${local(1600)} 1600w" sizes="${sizes}" alt="${esc(alt || p.alt)}" width="1600" height="1067"` +
     `${eager ? ' fetchpriority="high"' : ' loading="lazy"'} decoding="async"` +
@@ -360,10 +358,12 @@ if (C.pages && C.pages.accidentRepair) SERVICE_PAGES.push(
 // Emergency/breakdown page intentionally not generated: only add it once the workshop confirms it offers emergency repair.
 
 const galItem = (id) => GALLERY.items.find((g) => g.id === id);
+// Sample pictures are not customer jobs: one plain service picture, never a Before/After pair (that is for kind: "real").
+const samplePhoto = (it, eager = false) => `<div class="ba-shot ba-solo" style="--photo-width:${it.after.width}px"><img src="${esc(it.after.src)}" alt="Illustrative example: ${esc(it.after.alt.replace(/^After: (the same )?/, ""))}" width="${it.after.width}" height="${it.after.height}"${eager ? "" : ' loading="lazy"'} decoding="async"></div>`;
 function baStatic(it, eager = false) {
   const photoWidth = Math.min(it.before.width || 600, it.after.width || 600);
-  const demo = it.kind !== "real";
-  const f = (img, label) => `<figure class="ba-shot"><img src="${img.src}" alt="${demo ? "Demo visual. " : ""}${esc(img.alt)}" width="${img.width}" height="${img.height}"${eager ? "" : ' loading="lazy"'} decoding="async"><figcaption class="ba-label ba-label--${label.toLowerCase()}">${label}</figcaption>${demo ? DEMO_TAG : ""}</figure>`;
+  if (it.kind !== "real") return samplePhoto(it, eager);
+  const f = (img, label) => `<figure class="ba-shot"><img src="${img.src}" alt="${esc(img.alt)}" width="${img.width}" height="${img.height}"${eager ? "" : ' loading="lazy"'} decoding="async"><figcaption class="ba-label ba-label--${label.toLowerCase()}">${label}</figcaption></figure>`;
   return `<div class="ba-pair" style="--photo-width:${photoWidth}px;--comparison-width:${photoWidth * 2 + 8}px">${f(it.before, "Before")}${f(it.after, "After")}</div>`;
 }
 function quickBook(svcId, title) {
@@ -488,11 +488,10 @@ const WASH_STEPS = [
   ["10-ready-handover", "Ready to drive", "Your clean car and key are handed back to you.", "worker handing the key of a clean silver Maruti Baleno to a smiling customer"]
 ].map(([id, title, text, alt]) => ({ id, title, text, alt: "AI-generated illustration: " + alt }));
 const washImg = (x, { sizes, eager = false }) => `<img src="assets/img/wash/car-wash-step-${x.id}-960.webp" srcset="assets/img/wash/car-wash-step-${x.id}-480.webp 480w, assets/img/wash/car-wash-step-${x.id}-960.webp 960w" sizes="${sizes}" alt="${esc(x.alt)}" width="960" height="720"${eager ? ' fetchpriority="high"' : ' loading="lazy"'} decoding="async">`;
-const washHero = () => `<figure class="photo page-hero-photo">${washImg(WASH_STEPS[1], { sizes: "(max-width: 900px) 100vw, 40vw", eager: true })}${DEMO_TAG}</figure>`;
+const washHero = () => `<figure class="photo page-hero-photo">${washImg(WASH_STEPS[1], { sizes: "(max-width: 900px) 100vw, 40vw", eager: true })}</figure>`;
 const washSteps = () => `<section class="band band--white" id="wash-steps"><div class="wrap">
   <div class="section-head"><span class="eyebrow">Step by step</span><h2>How we wash your car</h2><p>Every foam wash follows the same steps, outside first and then the inside.</p></div>
   <ol class="wash-steps">${WASH_STEPS.map((x, i) => `<li><figure class="photo">${washImg(x, { sizes: "(max-width: 600px) 100vw, (max-width: 1000px) 50vw, 20vw" })}<figcaption><b><span class="wash-step-no">${i + 1}</span>${esc(x.title)}</b><span>${esc(x.text)}</span></figcaption></figure></li>`).join("")}</ol>
-  <p class="wash-steps-note">Demo visuals</p>
 </div></section>`;
 
 const LANDING_PAGES = [
@@ -798,7 +797,7 @@ function reviewsSection(full = false) {
 function workshopSlider() {
   return `<section class="service-carousel" data-workshop-slider role="region" aria-roledescription="carousel" aria-label="Car service photos">
     <div class="service-carousel-heading"><span class="eyebrow">Spotlight</span><p>Explore our car care services</p></div>
-    <div class="service-slides" id="workshop-slides" data-slide-track tabindex="0" aria-label="Service photos; swipe or use arrow keys">${WORKSHOP_PHOTOS.map((p, i) => `<figure class="service-slide" data-slide aria-roledescription="slide" aria-label="${i+1} of ${WORKSHOP_PHOTOS.length}: ${esc(p.title)}"><img src="assets/img/workshop/${p.id}-800.webp" srcset="assets/img/workshop/${p.id}-800.webp 800w, assets/img/workshop/${p.id}-1600.webp 1600w" sizes="(max-width: 1200px) calc(100vw - 32px), 1140px" alt="${esc(p.alt)}" width="${p.width}" height="${p.height}" loading="lazy" decoding="async"><figcaption>${esc(p.title)}</figcaption>${DEMO_TAG}</figure>`).join("")}</div>
+    <div class="service-slides" id="workshop-slides" data-slide-track tabindex="0" aria-label="Service photos; swipe or use arrow keys">${WORKSHOP_PHOTOS.map((p, i) => `<figure class="service-slide" data-slide aria-roledescription="slide" aria-label="${i+1} of ${WORKSHOP_PHOTOS.length}: ${esc(p.title)}"><img src="assets/img/workshop/${p.id}-800.webp" srcset="assets/img/workshop/${p.id}-800.webp 800w, assets/img/workshop/${p.id}-1600.webp 1600w" sizes="(max-width: 1200px) calc(100vw - 32px), 1140px" alt="${esc(p.alt)}" width="${p.width}" height="${p.height}" loading="lazy" decoding="async"><figcaption>${esc(p.title)}</figcaption></figure>`).join("")}</div>
     <div class="service-slider-controls" data-slider-controls hidden><button type="button" data-slide-prev aria-label="Previous service photo" aria-controls="workshop-slides">${ic("arrow")} Previous</button><span data-slide-count aria-live="polite" aria-atomic="true">1 / ${WORKSHOP_PHOTOS.length}</span><button type="button" data-slide-next aria-label="Next service photo" aria-controls="workshop-slides">Next ${ic("arrow")}</button></div>
     <noscript><p class="service-swipe-hint">Swipe across the photos to explore services.</p></noscript>
   </section>`;
@@ -868,7 +867,7 @@ function homepage() {
 </div></section>
 
 <section class="band band--white" id="before-after"><div class="wrap">
-  <div class="section-head"><span class="eyebrow">Our work</span><h2 data-i18n="sec.gallery">${esc(GALLERY.title)}</h2><p>${esc(GALLERY.subtitle)}</p></div>
+  <div class="section-head"><span class="eyebrow">What we do</span><h2 data-i18n="sec.gallery">${esc(GALLERY.title)}</h2><p>${esc(GALLERY.subtitle)}</p></div>
   <div class="ba-grid">${galleryCards(galleryItems().filter((i) => i.featured || i.kind === "real").slice(0, 4))}</div>
   <p style="margin-top:24px"><a class="btn btn--outline" href="gallery.html">${ic("image")}Explore the gallery</a></p>
 </div></section>
@@ -948,7 +947,7 @@ function servicesHub() {
   </div>
   <aside class="service-hero-ticket" aria-label="How our pricing works">
     <div class="ticket-top"><span>GOOD TO GO.</span>${ic("wrench")}</div>
-    <div class="ticket-art"><img src="assets/img/gallery/samples/engine-oil-change-after.jpg" width="800" height="600" alt="Illustrative example of a clean car engine after an oil service">${DEMO_TAG}</div>
+    <div class="ticket-art"><img src="assets/img/gallery/samples/engine-oil-change-after.jpg" width="800" height="600" alt="Illustrative example of a clean car engine after an oil service"></div>
     <div class="ticket-copy"><span class="eyebrow">A better garage experience</span><h2>Your car.<br>Our kind of work.</h2><div class="ticket-stats"><div><strong>${C.services.length}</strong><span>service options</span></div><div><strong>${C.categories.length}</strong><span>car categories</span></div><div>${ic("receipt")}<span>A quote<br>before repairs</span></div></div></div>
     <div class="ticket-bottom">YOUR CAR. OUR CARE. <span>·</span> CAR REPAIR WALA</div>
   </aside>
@@ -1170,17 +1169,18 @@ function galleryItems() {
   return [...shown.filter((i) => i.kind === "real"), ...shown.filter((i) => i.kind !== "real")];
 }
 const waLink = (text) => `https://wa.me/${B.whatsapp}?text=${encodeURIComponent(text)}`;
-function baFigure(img, label, eager, demo) {
-  return `<figure class="ba-shot"><img src="${esc(img.src)}" alt="${demo ? "Demo visual. " : ""}${esc(img.alt)}" width="${img.width || 800}" height="${img.height || 600}" ${eager ? "" : 'loading="lazy" '}decoding="async"><figcaption class="ba-label ba-label--${label.toLowerCase()}">${label}</figcaption>${demo ? DEMO_TAG : ""}</figure>`;
+function baFigure(img, label, eager) {
+  return `<figure class="ba-shot"><img src="${esc(img.src)}" alt="${esc(img.alt)}" width="${img.width || 800}" height="${img.height || 600}" ${eager ? "" : 'loading="lazy" '}decoding="async"><figcaption class="ba-label ba-label--${label.toLowerCase()}">${label}</figcaption></figure>`;
 }
 function galleryCard(it, eager = false) {
   const photoWidth = Math.min(it.before.width || 600, it.after.width || 600);
   const svcName = svc[it.serviceId] ? svc[it.serviceId].name : it.category;
   const facts = [it.vehicle && ["Vehicle", it.vehicle], it.duration && ["Time taken", it.duration], it.price && ["Price", it.price]].filter(Boolean);
   return `<article class="ba-card" data-group="${esc(it.group)}" id="ba-${esc(it.id)}">
-      <div class="ba-head"><span class="eyebrow">${esc(it.category)}</span><h3>${esc(it.title)}</h3></div>
-      <div class="ba-pair" style="--photo-width:${photoWidth}px;--comparison-width:${photoWidth * 2 + 8}px" tabindex="0" aria-label="Before and after images, swipe to compare">${baFigure(it.before, "Before", eager, it.kind !== "real")}${baFigure(it.after, "After", eager, it.kind !== "real")}</div>
-      <div class="ba-dots" aria-hidden="true"><span class="on"></span><span></span><em>Swipe to see after →</em></div>
+      ${it.kind === "real" ? `<div class="ba-head"><span class="eyebrow">${esc(it.category)}</span><h3>${esc(it.title)}</h3></div>
+      <div class="ba-pair" style="--photo-width:${photoWidth}px;--comparison-width:${photoWidth * 2 + 8}px" tabindex="0" aria-label="Before and after images, swipe to compare">${baFigure(it.before, "Before", eager)}${baFigure(it.after, "After", eager)}</div>
+      <div class="ba-dots" aria-hidden="true"><span class="on"></span><span></span><em>Swipe to see after →</em></div>` : `<div class="ba-head"><h3>${esc(it.category)}</h3></div>
+      ${samplePhoto(it, eager)}`}
       <p class="ba-desc">${esc(it.description)}</p>
       ${facts.length ? `<dl class="ba-facts">${facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>` : ""}
       <div class="ba-actions">
@@ -1197,11 +1197,11 @@ function galleryPage() {
   const body = `
 <section class="page-hero"><div class="wrap"><p class="crumbs"><a href="index.html">Home</a> / Service Gallery</p><span class="eyebrow">Gallery</span><h1>${esc(GALLERY.title)}</h1><p>${esc(GALLERY.subtitle)}</p><div class="hero-ctas"><a class="btn" href="tel:${B.phoneE164}" data-tel data-call-now>${ic("phone")}Call Now</a><a class="btn btn--wa" data-wa="general" href="https://wa.me/${B.whatsapp}">${ic("wa")}WhatsApp us</a></div></div></section>
 <section class="band"><div class="wrap">
-  <h2 class="sr-only">Service photo comparisons</h2>
+  <h2 class="sr-only">Service photos</h2>
   <div class="filters" data-gallery-filters="#ba-all" role="toolbar" aria-label="Filter by category">${galleryFilters()}</div>
   <div class="ba-grid" id="ba-all">${galleryCards(galleryItems(), 2)}</div>
 </div></section>
-${ctaBand("Want a result like this for your car?")}`;
+${ctaBand("Need one of these services?")}`;
   return layout({ file: "gallery.html", title: "Service Gallery | Car Repair Wala", desc: "Explore car servicing, denting, painting, cleaning, suspension and mechanical repairs in the Car Repair Wala service gallery.", body, navKey: "gallery.html" });
 }
 

@@ -1,4 +1,4 @@
-"""v2.9.9: sample-picture labels, Hindi booking messages, contrast, lazy price table. All APIs are mocked."""
+"""v2.9.9: plain sample pictures, Hindi booking messages, contrast, lazy price table. All APIs are mocked."""
 import functools, http.server, os, threading
 from pathlib import Path
 from playwright.sync_api import sync_playwright
@@ -14,8 +14,6 @@ def check(ok, name):
     print(("✓ " if ok else "✗ ") + name)
     if not ok: failed.append(name)
 
-UNLABELLED = """() => [...document.querySelectorAll('main img')].filter((i) => /samples\\/|workshop|assets\\/img\\/wash\\//.test(i.getAttribute('src')))
-  .filter((i) => !i.parentElement.querySelector('.demo-tag') && !i.closest('.wash-steps')).map((i) => i.getAttribute('src'))"""
 CONTRAST = """() => { const L = (c) => { const v = c.match(/[\\d.]+/g).slice(0, 3).map((x) => (x /= 255) <= .03928 ? x / 12.92 : ((x + .055) / 1.055) ** 2.4); return .2126 * v[0] + .7152 * v[1] + .0722 * v[2]; };
   return [...document.querySelectorAll('.page-hero .eyebrow')].map((e) => { const a = L(getComputedStyle(e).color), b = L(getComputedStyle(e.closest('.page-hero')).backgroundColor); return (Math.max(a, b) + .05) / (Math.min(a, b) + .05); }); }"""
 with sync_playwright() as p:
@@ -28,18 +26,16 @@ with sync_playwright() as p:
         return c
     for width in (360, 1366):
         page = context("en", width).new_page()
-        missing, low, covered = [], [], []
+        claims, low = [], []
         for f in sorted(PUB.glob("*.html")):
             page.goto(BASE + f.name)
-            missing += [(f.name, x) for x in page.evaluate(UNLABELLED)]
+            claims += [f.name for x in [page.content()] if "demo visual" in x.lower() or "demo-tag" in x or "ba-label" in x]
             low += [(f.name, x) for x in page.evaluate(CONTRAST) if x < 4.5]
-            covered += page.evaluate("""() => [...document.querySelectorAll('.ba-shot')].filter((s) => { const a = s.querySelector('.ba-label').getBoundingClientRect(), b = s.querySelector('.demo-tag').getBoundingClientRect(); return a.width && a.right > b.left && a.bottom > b.top && b.bottom > a.top; }).map((s) => s.innerText)""")
-        check(not missing, f"{width}: every sample picture has the label {missing[:3]}")
+        check(not claims, f"{width}: no demo label and no Before/After claim on any page {claims[:3]}")
         check(not low, f"{width}: page header labels have 4.5:1 contrast {low[:3]}")
-        check(not covered, f"{width}: the label never touches Before/After {covered[:3]}")
     page = context("en").new_page()
     page.goto(BASE + "gallery.html")
-    check(page.locator(".ba-shot .demo-tag").count() == 38 and page.locator('.ba-shot img[alt^="Demo visual. "]').count() == 38, "Gallery: 19 pairs labelled, alt text says so")
+    check(page.locator(".ba-solo img[alt^='Illustrative example: ']").count() == 19, "Gallery: 19 single pictures with truthful alt text")
     page.add_init_script("""document.addEventListener('DOMContentLoaded', () => { const e = document.querySelector('[data-price-list]'); if (e) new MutationObserver((l) => { window.__built = (window.__built || 0) + l.filter((m) => m.target === e).length; }).observe(e, { childList: true }); })""")
     page.goto(BASE + "services.html"); page.wait_for_timeout(200)
     check(page.locator("[data-price-list] table, [data-price-list] *").count() > 50 and not page.evaluate("window.__built"), "Comparison table ships in the page and is not rebuilt on load")
@@ -58,7 +54,7 @@ with sync_playwright() as p:
     page.goto(BASE + "estimate.html"); page.wait_for_function("document.documentElement.lang === 'hi'")
     check(page.locator("h1").inner_text() == "कार सर्विस का खर्च जानें", "Hindi calculator heading")
     page.goto(BASE + "gallery.html"); page.wait_for_function("document.documentElement.lang === 'hi'")
-    check(page.locator(".demo-tag").first.inner_text() == "डेमो विज़ुअल", "Hindi label")
+    check(page.locator("main h2.sr-only").first.text_content() == "सर्विस की तस्वीरें" and "इनमें से कोई सर्विस चाहिए?" in page.inner_text("main"), "Hindi gallery headings")
     for offline in (False, True):
         c = context("hi"); page = c.new_page()
         page.goto(BASE + "booking.html"); page.wait_for_function("document.documentElement.lang === 'hi'")

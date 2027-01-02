@@ -17,7 +17,7 @@ ENGLISH='''()=>{const o=[],w=document.createTreeWalker(document.querySelector('m
 try:
  gal=(PUB/'gallery.html').read_text(encoding='utf-8');idx=(PUB/'index.html').read_text(encoding='utf-8')
  check(gal.count('class="ba-card"')==19 and gal.count('data-filter=')==4,'gallery cards and filters are in the page itself')
- check(idx.count('class="ba-card"')==4 and 'loading="lazy" decoding="async"><figcaption class="ba-label' in idx,'homepage has its 4 gallery cards, lazy-loaded')
+ check(idx.count('class="ba-card"')==4 and 'class="ba-shot ba-solo"' in idx and 'loading="lazy" decoding="async"></div>' in idx,'homepage has its 4 gallery cards, lazy-loaded')
  base='http://127.0.0.1:'+re.search(r':(\d+)',server.stdout.readline())[1]
  with sync_playwright() as pw:
   b=pw.chromium.launch(executable_path=os.environ.get('CHROMIUM_PATH') or shutil.which('chromium'))
